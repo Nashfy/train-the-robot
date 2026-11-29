@@ -140,4 +140,21 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   assert(C.chatbotScore(C.SENTENCES.map(s => Math.min(...s.words.map(w => w.p)))) < 30);
 }
 
+// --- feed-the-feed.html ---
+{
+  const D = logic('feed-the-feed.html', ['TOPICS', 'POSTS', 'newFeed', 'like', 'skip', 'mix', 'nextTopic', 'breakBubble', 'BUBBLE']);
+  assert.deepEqual([...D.TOPICS], ['sports', 'cats', 'cooking', 'space', 'music', 'games']);
+  D.TOPICS.forEach(t => assert(D.POSTS[t].length >= 3, t));
+  assert.equal(D.BUBBLE, 0.6);
+  const f = D.newFeed(); for (let i = 0; i < 5; i++) D.like(f, 1);
+  assert(D.mix(f)[1] >= 0.6, 'five likes should make a bubble');
+  assert(Math.abs(D.mix(f).reduce((a, b) => a + b, 0) - 1) < 1e-9);
+  let hits = 0; for (let i = 0; i < 1000; i++) hits += D.nextTopic(f, rand) === 1;
+  assert(hits >= 550, `bubble topic picked ${hits}/1000`);
+  D.breakBubble(f); assert(Math.max(...D.mix(f)) <= 0.3);
+  const g = D.newFeed(); for (let t = 0; t < 6; t++) for (let k = 0; k < 9; k++) D.skip(g, t);
+  assert(D.mix(g).every(Number.isFinite));
+  for (let i = 0; i < 50; i++) { const t = D.nextTopic(g, rand); assert(t >= 0 && t < 6); }
+}
+
 console.log('all checks passed');
