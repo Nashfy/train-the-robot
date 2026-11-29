@@ -12,7 +12,7 @@
 .tile.on { border-color: var(--yellow); box-shadow: 0 0 18px rgba(255,210,74,.45); background: rgba(40,34,8,.9); }
 .tile.right { border-color: var(--good); }
 .tile.wrong { border-color: var(--bad); }
-.tile .truth { font: 700 12px var(--mono); letter-spacing: 2px; color: var(--muted); }
+.tile .truth { position: absolute; top: 6px; left: 8px; font: 700 12px var(--mono); letter-spacing: 2px; color: var(--muted); }
 .tile .badge.no { border-color: var(--bad); box-shadow: 0 0 14px rgba(255,93,122,.6); }
 </style>
 </head>
@@ -92,7 +92,7 @@ let G = {};
 function init() {
   setRobo('happy'); say("AI hides inside things you use every day. Let's find it!");
   $('introIcon').innerHTML = iconSVG('search', 110);
-  show('intro');
+  show('intro'); armIdle();
 }
 
 function start() {
@@ -134,7 +134,7 @@ function check() {
   say(G.right >= 10 ? 'Great spotting!' : 'Some AI is hard to spot!');
   $('playHint').textContent = 'Tap any tile to see why.';
   $('qReveal').innerHTML = `<b class="${G.right >= 10 ? 'yes' : 'no'}">${G.right} of 12 right!</b> Tap any tile to see why.`;
-  later(() => { $('qChoices').innerHTML = '<button class="go" onclick="finish()">Finish</button>'; }, 450);
+  later(() => { $('qChoices').innerHTML = '<button class="go" onclick="finish()">Finish</button>'; }, 600);
   armIdle();
 }
 

@@ -173,7 +173,7 @@ function lesson(n) { hud(`LESSON 0${n} / 04`, LESSONS[n - 1]); drawStars(G.stars
 function earnStar(n) { if ((G.stars || 0) < n) { G.stars = n; drawStars(n, 4, n - 1); } }
 
 function reset() {
-  gen++; G = {}; disarmIdle();
+  gen++; G = {}; armIdle();
   setRobo('happy'); say("Hi! I'm Robo. I don't know anything yet!");
   $('startMons').innerHTML = [M(0, 0, 2, 1, 1), M(1, 1, 1, 0, 0), M(3, 0, 0, 2, 1)].map(x => monsterSVG(x, 150)).join('');
   show('start'); tick(0);
@@ -227,7 +227,7 @@ function nextTeach() {
   if (i === 8) { disarmIdle(); return later(round1Test, 400); }
   $('teachMon').innerHTML = `<div class="pop">${monsterSVG(G.r1.teach[i], 260)}</div>`;
   $('bF').disabled = $('bG').disabled = false;
-  armIdle();
+  guardTaps(); armIdle();
 }
 
 function teach(y) {

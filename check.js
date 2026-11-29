@@ -155,6 +155,7 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   const g = D.newFeed(); for (let t = 0; t < 6; t++) for (let k = 0; k < 9; k++) D.skip(g, t);
   assert(D.mix(g).every(Number.isFinite));
   for (let i = 0; i < 50; i++) { const t = D.nextTopic(g, rand); assert(t >= 0 && t < 6); }
+  assert(!Object.values(D.POSTS).flat().some(t => /cucumber/i.test(t)), 'no posts about pranks that scare animals');
 }
 
 // --- real-or-ai.html ---

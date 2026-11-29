@@ -97,7 +97,7 @@ const growBars = box => later(() => box.querySelectorAll('.bar').forEach(b => { 
 function init() {
   setRobo('happy'); say('I write by guessing the next word. Want to try?');
   $('introIcon').innerHTML = iconSVG('chat', 110);
-  show('intro');
+  show('intro'); armIdle();
 }
 
 function start() {
@@ -107,6 +107,7 @@ function start() {
 
 function ask() {
   const s = SENTENCES[G.i];
+  guardTaps();
   hud(`SENTENCE ${two(G.i + 1)} / 05`, 'Be the Chatbot');
   $('sentence').innerHTML = s.text.replace('___', '<span class="blank">&nbsp;</span>');
   $('odds').innerHTML = ''; $('qReveal').innerHTML = '';
@@ -130,7 +131,7 @@ function choose(word) {
     const last = G.i + 1 === SENTENCES.length;
     $('qChoices').innerHTML = `<button class="go" id="qNext">${last ? 'Watch Robo write' : 'Next'}</button>`;
     $('qNext').onclick = () => { G.i++; last ? demo() : ask(); };
-  }, 450);
+  }, 600);
   armIdle();
 }
 

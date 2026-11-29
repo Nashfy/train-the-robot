@@ -67,7 +67,7 @@
 const TOPICS = ['sports', 'cats', 'cooking', 'space', 'music', 'games'];
 const POSTS = {
   sports: ['Best football goals this week', 'Badminton trick shot!', 'How to dribble like a pro', 'Fastest sprint finish ever'],
-  cats: ['Cat vs cucumber', 'Kitten learns to jump', 'Cat sleeps in a tiny box', 'Cat plays the piano'],
+  cats: ['Cat learns to high-five', 'Kitten learns to jump', 'Cat sleeps in a tiny box', 'Cat plays the piano'],
   cooking: ['5-minute fried rice', 'Fluffy pancake hack', 'Making roti canai at home', 'Rainbow cupcakes'],
   space: ['Rocket launch in slow motion', 'What is a black hole?', 'Life on the space station', 'Mars rover selfie'],
   music: ['Drum solo in a garage', 'Learn 3 guitar chords', 'Choir sings in an echo tunnel', 'Beatbox battle'],
@@ -105,7 +105,7 @@ let G = {};
 function init() {
   setRobo('happy'); say("I'm the app's AI. I'll learn what you like!");
   $('introIcon').innerHTML = iconSVG('feed', 110);
-  show('intro');
+  show('intro'); armIdle();
 }
 
 function start() {
@@ -123,6 +123,7 @@ function drawMix() {
 function nextPost() {
   const total = G.phase === 'feed' ? FEED_POSTS : EXPLORE_POSTS;
   if (G.n === total) return G.phase === 'feed' ? verdict() : end();
+  guardTaps();
   G.topic = nextTopic(G.feed, Math.random);
   const titles = POSTS[TOPICS[G.topic]];
   hud(`${G.phase === 'feed' ? 'POST' : 'EXPLORE'} ${two(G.n + 1)} / ${two(total)}`, 'Feed the Feed');
@@ -159,13 +160,14 @@ function verdict() {
   later(() => {
     $('qChoices').innerHTML = `<button class="go" id="bBreak">${G.peak.bubble ? 'Break the bubble' : 'Explore more'}</button>`;
     $('bBreak').onclick = explore;
-  }, 450);
+  }, 600);
   armIdle();
 }
 
 function explore() {
   breakBubble(G.feed); G.phase = 'explore'; G.n = 0;
-  $('qReveal').innerHTML = '<b class="yes">Bubble broken!</b> Your feed shows everything again.';
+  $('qReveal').innerHTML = G.peak.bubble ? '<b class="yes">Bubble broken!</b> Your feed shows everything again.'
+    : '<b class="yes">Fresh mix!</b> Your feed shows everything again.';
   drawMix(); nextPost();
 }
 

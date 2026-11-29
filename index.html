@@ -37,7 +37,7 @@ const GAMES = [
 ];
 </script>
 <script>
-const TICKER = ['> 7 games. About 1 minute each.', '> Can a robot be unfair? Find out.', '> Can you spot an AI picture?',
+const TICKER = ['> 7 games. 1 to 2 minutes each.', '> Can a robot be unfair? Find out.', '> Can you spot an AI picture?',
   '> AI learns from examples, just like you.', '> Become a Certified AI Trainer.'];
 function tick(k) { $('ticker').textContent = TICKER[k % TICKER.length]; later(() => tick(k + 1), 3500); }
 

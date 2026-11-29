@@ -106,6 +106,8 @@ function show(id) {
   document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
   $('hud').style.visibility = $(id).hasAttribute('data-nohud') ? 'hidden' : 'visible';
 }
+// Call when new buttons appear in place without a screen change, so a double tap can't hit them.
+const guardTaps = () => { shownAt = performance.now(); };
 function fit() { $('stage').style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1366, innerHeight / 768)})`; }
 
 // Every pending timeout is tied to a "game generation"; bumping gen makes old timers do nothing.
@@ -138,7 +140,7 @@ const SHELL = `<div id="side">
   <header id="hud"><div><p id="hudNum"></p><p id="hudTitle"></p></div><div id="stars"></div></header>`;
 function mountShell() {
   $('stage').insertAdjacentHTML('afterbegin', SHELL);
-  addEventListener('click', e => { if (performance.now() - shownAt < 400) e.stopPropagation(); }, true);
+  addEventListener('click', e => { if (performance.now() - shownAt < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
   addEventListener('pointerdown', () => { if (armed) armIdle(); }, true);
   addEventListener('resize', fit);
   addEventListener('contextmenu', e => e.preventDefault());
@@ -157,7 +159,7 @@ function quiz({ items, label, title, render, choices, correct, reveal, finish, o
   gen++;
   let i = 0, right = 0;
   const ask = () => {
-    hud(label(i), title);
+    guardTaps(); hud(label(i), title);
     $('qBoard').innerHTML = render(items[i]);
     $('qReveal').innerHTML = '';
     $('qChoices').innerHTML = choices.map((c, k) => `<button class="${c.cls}" data-k="${k}">${c.icon || ''}${c.text}</button>`).join('');
@@ -174,7 +176,7 @@ function quiz({ items, label, title, render, choices, correct, reveal, finish, o
       const last = i + 1 === items.length;
       $('qChoices').innerHTML = `<button class="go" id="qNext">${last ? 'See my score' : 'Next'}</button>`;
       $('qNext').onclick = () => { i++; last ? finish(right) : ask(); };
-    }, 450);
+    }, 600);
   };
   show('play'); ask();
 }

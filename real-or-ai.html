@@ -6,8 +6,8 @@
 <title>Real or AI?</title>
 <link rel="stylesheet" href="academy.css">
 <style>
-.photo { position: relative; width: 680px; height: 380px; border-radius: 14px; overflow: hidden; border: 2px solid var(--cyan-dim); background: rgba(4,12,30,.95); }
-.photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.photo { position: relative; width: 520px; height: 390px; border-radius: 14px; overflow: hidden; border: 2px solid var(--cyan-dim); background: rgba(4,12,30,.95); }
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .photo span { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; font: 700 28px var(--ui); color: var(--muted); }
 .photo.missing img { display: none; }
 .photo.missing span { display: flex; }
@@ -40,6 +40,7 @@
         <li><span data-tick></span>AI pictures can look real.</li>
         <li><span data-tick></span>Look for clues, and check where a picture came from.</li>
       </ul>
+      <p class="rc-comment">Some AI pictures are almost impossible to spot. That's why checking where a picture came from matters.</p>
       <p class="credits" id="credits"></p>
       <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
     </div>
@@ -60,9 +61,9 @@ const IMAGES = [
     clue: 'Real photo. The grains are uneven and messy, like real food.' },
   { file: 'img/coffee-1.jpg', ai: false, credit: 'engin_akyurt / Pixabay',
     clue: "Real photo. The pen, the notebook's spiral and its lines all look right." },
-  { file: 'img/coffee-2.png', ai: true, credit: 'jenskuvain / Pixabay',
+  { file: 'img/coffee-2.png', ai: true, pos: '50% 75%', credit: 'jenskuvain / Pixabay',
     clue: 'Look at the spoon: it is a strange, flat shape. AI often gets small objects wrong.' },
-  { file: 'img/street-1.jpg', ai: true, credit: 'pixellabs / Pixabay',
+  { file: 'img/street-1.jpg', ai: true, pos: '50% 70%', credit: 'pixellabs / Pixabay',
     clue: 'The tree trunk has strange lumps, and the people far away are blurry blobs.' },
   { file: 'img/street-2.png', ai: false, credit: 'Pexels / Pixabay',
     clue: 'No clue! Some real photos just look perfect.' },
@@ -86,7 +87,7 @@ function init() {
   $('introIcon').innerHTML = iconSVG('photo', 110);
   $('credits').textContent = 'Pictures from Pixabay (free licence): ' + IMAGES.map(x => x.credit.replace(' / Pixabay', '')).join(', ') + '.';
   IMAGES.forEach(x => { new Image().src = x.file; }); // preload so pictures appear instantly
-  show('intro');
+  show('intro'); armIdle();
 }
 
 function start() {
@@ -96,7 +97,7 @@ function start() {
     label: i => `PICTURE ${two(i + 1)} / 10  ·  STREAK ${streak}`,
     title: 'Real or AI?',
     prompt: () => 'Real photo, or made by AI?',
-    render: x => `<div class="photo"><img src="${x.file}" alt="" onerror="this.parentNode.classList.add('missing')"><span>Picture missing</span></div>`,
+    render: x => `<div class="photo"><img src="${x.file}" style="object-position:${x.pos || '50% 50%'}" alt="" onerror="this.parentNode.classList.add('missing')"><span>Picture missing</span></div>`,
     choices: [{ text: 'REAL', cls: 'friendly', icon: ICO_REAL, value: false }, { text: 'AI', cls: 'grumpy', icon: ICO_AI, value: true }],
     correct: (x, saidAI) => x.ai === saidAI,
     onScore: ok => { streak = ok ? streak + 1 : 0; },
