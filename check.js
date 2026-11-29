@@ -100,4 +100,16 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   }
 }
 
+// --- share-or-shush.html ---
+{
+  const S = logic('share-or-shush.html', ['CARDS', 'pickCards']);
+  assert(S.CARDS.filter(c => c.share).length >= 6 && S.CARDS.filter(c => !c.share).length >= 8);
+  S.CARDS.forEach(c => assert(c.text && c.why, c.text));
+  assert.equal(new Set(S.CARDS.map(c => c.text)).size, S.CARDS.length, 'duplicate card');
+  for (let i = 0; i < 100; i++) {
+    const r = S.pickCards(rand);
+    assert.equal(r.length, 10); assert.equal(r.filter(c => c.share).length, 4); assert.equal(new Set(r).size, 10);
+  }
+}
+
 console.log('all checks passed');

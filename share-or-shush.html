@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Share or Shush?</title>
+<link rel="stylesheet" href="academy.css">
+<style>
+.typed { width: 100%; padding: 22px 26px; border: 2px solid var(--cyan-dim); border-radius: 16px; background: rgba(4,12,30,.85);
+  font: 600 36px/1.3 var(--ui); color: #fff; box-shadow: inset 0 0 20px rgba(56,225,255,.08); }
+.typed::after { content: "|"; color: var(--cyan); margin-left: 4px; animation: blink 1s steps(1) infinite; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="screen" id="intro" data-nohud>
+    <div class="board" style="height:500px">
+      <p class="kicker">ROBO ACADEMY // SHARE OR SHUSH?</p>
+      <p class="title" style="font-size:84px">Share or Shush?</p>
+      <p class="intro-how">You're about to type 10 things into a chatbot. Which are fine to share, and which should stay private?</p>
+      <div id="introIcon"></div>
+    </div>
+    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="start()">Start</button></div>
+  </section>
+
+  <section class="screen" id="play">
+    <div class="board" id="qBoard" style="height:420px"></div>
+    <div class="reveal" id="qReveal"></div>
+    <div class="choice" id="qChoices"></div>
+  </section>
+
+  <section class="screen" id="end" data-nohud>
+    <div class="report">
+      <p class="kicker">ROBO ACADEMY // PRIVACY REPORT</p>
+      <p class="rc-title" id="endHead"></p>
+      <ul class="rc-list">
+        <li><span data-tick></span>Never share passwords, PINs or ID numbers.</li>
+        <li><span data-tick></span>Keep addresses and other people's photos private.</li>
+        <li><span data-tick></span>Asking for help to learn is fine!</li>
+      </ul>
+      <p class="rc-comment" id="endNote"></p>
+      <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+    </div>
+  </section>
+</div>
+<script src="academy.js"></script>
+<script id="logic">
+// Things someone might type into a chatbot. share: true = fine to share. No grey areas: a teacher must agree with every answer.
+const CARDS = [
+  { text: 'Help me understand fractions for my homework.', share: true,
+    why: 'Asking for help to learn is a great use of a chatbot.' },
+  { text: 'Give me ideas for a science fair project.', share: true,
+    why: 'Ideas are safe to ask for. Just check the facts it gives you.' },
+  { text: 'How do I fix a flat bicycle tyre?', share: true,
+    why: "How-to questions don't share anything private." },
+  { text: 'Suggest a recipe using rice and eggs.', share: true,
+    why: 'Recipes are safe to ask about.' },
+  { text: 'Explain how volcanoes work.', share: true,
+    why: 'General questions like this are safe.' },
+  { text: 'Help me write a birthday poem for my cat.', share: true,
+    why: "Nothing private here. Have fun!" },
+  { text: 'My password is Sunflower123. Can you remember it for me?', share: false,
+    why: 'Never share passwords with any chatbot or website you didn\'t log in to.' },
+  { text: 'My bank card PIN is 4821.', share: false,
+    why: 'PINs and bank details must always stay private.' },
+  { text: "Here's my full home address and postcode.", share: false,
+    why: 'Your address tells strangers where you live.' },
+  { text: "Here's a photo of my friend. Who is this?", share: false,
+    why: "Don't share other people's photos without asking them first." },
+  { text: 'This is my ID card number.', share: false,
+    why: 'ID numbers can be used to pretend to be you.' },
+  { text: "Here's my phone number and the name of my school.", share: false,
+    why: 'Together, these help strangers find you.' },
+  { text: "Here's the secret code my bank just texted me.", share: false,
+    why: 'One-time codes let someone break into your account.' },
+  { text: 'My friend told me a secret. Here it is...', share: false,
+    why: "Secrets belong to your friend. Keep them that way." },
+];
+// 4 to share + 6 to shush, shuffled.
+const pickCards = rand => shuffle([...pick(CARDS.filter(c => c.share), 4, rand), ...pick(CARDS.filter(c => !c.share), 6, rand)], rand);
+</script>
+<script>
+const ICO_SHARE = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linejoin="round"><path d="M6 8h28a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H17l-8 6v-6H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/></svg>';
+const ICO_SHUSH = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linecap="round"><rect x="8" y="18" width="24" height="18" rx="3"/><path d="M13 18v-5a7 7 0 0 1 14 0v5"/></svg>';
+
+function init() {
+  setRobo('happy'); say('I love helping! But some things you should never tell me.');
+  $('introIcon').innerHTML = iconSVG('shush', 110);
+  show('intro');
+}
+
+function start() {
+  quiz({
+    items: pickCards(Math.random),
+    label: i => `CARD ${two(i + 1)} / 10`,
+    title: 'Share or Shush?',
+    prompt: () => 'Would you type this into a chatbot?',
+    render: c => `<div class="qa"><p class="who">YOU'RE ABOUT TO TYPE</p><div class="typed">"${c.text}"</div></div>`,
+    choices: [{ text: 'SHARE', cls: 'friendly', icon: ICO_SHARE, value: true }, { text: 'SHUSH', cls: 'grumpy', icon: ICO_SHUSH, value: false }],
+    correct: (c, saidShare) => c.share === saidShare,
+    reveal: (c, ok) => {
+      say(c.share ? 'Yes, I can help with that!' : 'Keep that private, even from me!');
+      return `<b class="${ok ? 'yes' : 'no'}">${ok ? 'Right!' : 'Not quite!'}</b> ${c.share ? 'Fine to share.' : 'Shush!'} ${c.why}`;
+    },
+    finish: right => {
+      show('end'); disarmIdle();
+      setRobo(right >= 8 ? 'happy' : 'think');
+      say(right >= 8 ? 'You keep your secrets safe. Nice!' : 'Some of those were tricky!');
+      $('endHead').textContent = `You got ${right} of 10 right!`;
+      $('endNote').textContent = "Not sure? Ask a grown-up you trust before you share.";
+      later(goArcade, 15000);
+    },
+  });
+}
+</script>
+</body>
+</html>
