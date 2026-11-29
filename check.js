@@ -124,4 +124,20 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   assert.equal(W.grade(new Set(W.THINGS.map((t, i) => i))), 6);
 }
 
+// --- be-the-chatbot.html ---
+{
+  const C = logic('be-the-chatbot.html', ['SENTENCES', 'ROBO_STEPS', 'chatbotScore']);
+  const okStep = (ws, where) => {
+    assert.equal(ws.reduce((a, w) => a + w.p, 0), 100, `${where}: odds must add to 100`);
+    const top = Math.max(...ws.map(w => w.p));
+    assert.equal(ws.filter(w => w.p === top).length, 1, `${where}: top word must be unique`);
+  };
+  assert.equal(C.SENTENCES.length, 5);
+  C.SENTENCES.forEach(s => { assert(s.text.includes('___'), s.text); assert.equal(s.words.length, 4); okStep(s.words, s.text); });
+  assert(C.ROBO_STEPS.length >= 4);
+  C.ROBO_STEPS.forEach((ws, k) => okStep(ws, `robo step ${k}`));
+  assert.equal(C.chatbotScore(C.SENTENCES.map(s => Math.max(...s.words.map(w => w.p)))), 100);
+  assert(C.chatbotScore(C.SENTENCES.map(s => Math.min(...s.words.map(w => w.p)))) < 30);
+}
+
 console.log('all checks passed');
