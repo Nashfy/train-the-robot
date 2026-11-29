@@ -19,6 +19,8 @@ assert.deepEqual(A.GAMES.map(g => g.file), ['train-the-robot.html', 'real-or-ai.
   'be-the-chatbot.html', 'share-or-shush.html', 'wheres-the-ai.html', 'feed-the-feed.html']);
 A.GAMES.forEach(g => {
   assert(g.name && g.lesson && g.icon && (g.mins === 1 || g.mins === 2), g.file);
+  assert(g.blurb && g.blurb.length <= 52, `${g.file}: short one-line blurb for the menu card`);
+  assert(/^#[0-9a-f]{6}$/i.test(g.color), `${g.file}: accent colour`);
   assert.equal(g.ready, exists(g.file), `${g.file}: ready flag must match whether the page exists`);
 });
 const READY = A.GAMES.filter(g => g.ready).map(g => g.file);
@@ -106,6 +108,7 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   assert(S.CARDS.filter(c => c.share).length >= 6 && S.CARDS.filter(c => !c.share).length >= 8);
   S.CARDS.forEach(c => assert(c.text && c.why, c.text));
   assert.equal(new Set(S.CARDS.map(c => c.text)).size, S.CARDS.length, 'duplicate card');
+  assert.equal(S.CARDS.find(c => /password/i.test(c.text)).why, 'Never type a password into a chatbot.');
   for (let i = 0; i < 100; i++) {
     const r = S.pickCards(rand);
     assert.equal(r.length, 10); assert.equal(r.filter(c => c.share).length, 4); assert.equal(new Set(r).size, 10);
@@ -165,6 +168,10 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   assert.equal(R.IMAGES.filter(x => !x.ai).length, 6);
   R.IMAGES.forEach(x => { assert(exists(x.file), `missing ${x.file}`); assert(x.clue && x.credit, x.file); });
   assert(R.IMAGES.filter(x => x.ai && x.clue === R.NO_CLUE).length <= 2, 'at most 2 no-clue AI pictures');
+  // AI clues must point at real AI artefacts, not things real photos also have
+  const clue = f => R.IMAGES.find(x => x.file === f).clue;
+  assert(/not a photo/i.test(clue('img/cat-2.jpg')), 'cat-2 clue: say it is not a photo at all');
+  assert(!/trunk/i.test(clue('img/street-1.jpg')) && /top right/i.test(clue('img/street-1.jpg')), 'street-1 clue: the melting buildings');
   const size = R.IMAGES.reduce((a, x) => a + fs.statSync(path.join(__dirname, x.file)).size, 0);
   assert(size <= 5 * 1024 * 1024, `img/ too big: ${size}`);
   for (let i = 0; i < 100; i++) {

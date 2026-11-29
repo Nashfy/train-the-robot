@@ -8,18 +8,18 @@
   --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
 }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #02050d; color: var(--text);
+html, body { margin: 0; height: 100%; overflow: hidden; color: var(--text); background: #050a1a;
   font-family: var(--ui); user-select: none; -webkit-user-select: none; touch-action: none; }
-#stage { position: fixed; left: 50%; top: 50%; width: 1366px; height: 768px; transform-origin: center; overflow: hidden; font-size: 28px;
-  background: radial-gradient(ellipse at 72% -10%, rgba(56,225,255,.20), transparent 55%),
+#stage { position: fixed; left: 50%; top: 50%; width: 1366px; height: 768px; transform-origin: center; overflow: hidden; font-size: 28px; z-index: 1; }
+body { background: radial-gradient(ellipse at 72% -10%, rgba(56,225,255,.20), transparent 55%),
               radial-gradient(ellipse at 8% 110%, rgba(124,92,255,.22), transparent 50%),
               linear-gradient(180deg, #0a1636, var(--deep)); }
-#stage::before { content: ""; position: absolute; left: -25%; right: -25%; bottom: -10px; height: 300px; pointer-events: none; z-index: -1;
+body::before { content: ""; position: fixed; left: -25%; right: -25%; bottom: -10px; height: 34vh; pointer-events: none; z-index: 0;
   background: linear-gradient(rgba(56,225,255,.45) 2px, transparent 2px) 0 0 / 64px 44px,
               linear-gradient(90deg, rgba(56,225,255,.45) 2px, transparent 2px) 0 0 / 64px 44px;
   transform: perspective(520px) rotateX(62deg); transform-origin: bottom;
   -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%); }
-#stage::after { content: ""; position: absolute; inset: -40px; pointer-events: none; opacity: .7; z-index: -1;
+body::after { content: ""; position: fixed; inset: -40px; pointer-events: none; opacity: .7; z-index: 0;
   background-image: radial-gradient(2px 2px at 20% 30%, #38e1ff, transparent), radial-gradient(2px 2px at 62% 18%, #fff, transparent),
     radial-gradient(3px 3px at 82% 58%, #38e1ff, transparent), radial-gradient(2px 2px at 36% 72%, #ffd24a, transparent),
     radial-gradient(2px 2px at 91% 12%, #fff, transparent), radial-gradient(3px 3px at 9% 84%, #38e1ff, transparent),
@@ -160,18 +160,27 @@ button:disabled { opacity: .4; cursor: default; box-shadow: none; }
 .screen[data-nohud] { top: 22px; justify-content: center; }
 
 /* ---------- arcade menu ---------- */
-.menu-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; width: 100%; }
-.game-card { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; min-height: 214px; padding: 16px 16px 14px;
-  text-align: left; text-decoration: none; color: var(--text); cursor: pointer;
-  background: linear-gradient(160deg, rgba(20,52,102,.9), rgba(8,22,50,.95)); border: 2px solid var(--cyan-dim); border-radius: 18px;
-  box-shadow: 0 0 22px rgba(56,225,255,.12); transition: transform .15s ease-out, box-shadow .15s ease-out, border-color .15s; }
-.game-card:hover, .game-card:focus-visible { border-color: var(--cyan); box-shadow: 0 0 32px rgba(56,225,255,.38); outline: none; }
-.game-card:active { transform: scale(.97); }
-.game-card.featured { border-color: var(--yellow); box-shadow: 0 0 28px rgba(255,210,74,.32); }
+.menu-grid { display: grid; grid-template-columns: 1.2fr 1fr 1fr 1fr; grid-template-rows: 250px 250px; gap: 14px; width: 100%; }
+.game-card { --c: var(--cyan); position: relative; overflow: hidden; display: flex; flex-direction: column; align-items: flex-start; gap: 8px;
+  padding: 16px 18px; text-align: left; text-decoration: none; color: var(--text); cursor: pointer; border-radius: 22px;
+  background: radial-gradient(circle at 100% 0%, color-mix(in srgb, var(--c) 24%, transparent), transparent 62%),
+              linear-gradient(160deg, rgba(20,52,102,.94), rgba(8,22,50,.97));
+  border: 2px solid color-mix(in srgb, var(--c) 45%, transparent); box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  transition: transform .18s ease-out, box-shadow .18s ease-out, border-color .18s; }
+.game-card:hover, .game-card:focus-visible { transform: translateY(-3px) scale(1.02); border-color: var(--c);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--c) 45%, transparent); outline: none; }
+.game-card:active { transform: scale(.98); }
 .game-card.soon { opacity: .45; cursor: default; }
-.gname { font: 700 24px/1.1 var(--ui); }
-.glesson { font: 500 16px/1.3 var(--ui); color: var(--muted); flex: 1; }
-.gtime { font: 700 13px var(--mono); letter-spacing: 2px; color: var(--cyan); }
+.gicon { width: 58px; height: 58px; flex: none; border-radius: 16px; display: grid; place-items: center;
+  background: color-mix(in srgb, var(--c) 16%, transparent); border: 2px solid color-mix(in srgb, var(--c) 60%, transparent); }
+.gname { font: 700 25px/1.1 var(--ui); text-wrap: balance; }
+.gblurb { font: 500 19px/1.3 var(--ui); color: #c8d9ee; flex: 1; text-wrap: pretty; }
+.gtime { font: 700 15px var(--mono); letter-spacing: 2px; color: var(--c); }
+.game-card.featured { grid-row: span 2; padding: 22px; }
+.game-card.featured .gname { font-size: 36px; }
+.game-card.featured .gblurb { font-size: 22px; flex: none; }
+.featured-mons { display: flex; margin: auto 0 0 -8px; }
+.start-here { font: 700 14px var(--mono); letter-spacing: 3px; color: var(--on); background: var(--yellow); padding: 4px 10px; border-radius: 8px; }
 
 /* ---------- shared game bits ---------- */
 .choice { display: flex; gap: 22px; justify-content: center; }
@@ -184,3 +193,20 @@ button:disabled { opacity: .4; cursor: default; box-shadow: none; }
 .qa .meter { margin-top: 12px; }
 .intro-how { font: 500 26px/1.35 var(--ui); color: var(--muted); max-width: 760px; }
 .btn-ico { width: 30px; height: 30px; }
+
+/* ---------- chat-style screens (Fact or Fib, Share or Shush) ---------- */
+.chat { width: 100%; height: 100%; display: flex; flex-direction: column; gap: 14px; text-align: left; }
+.chat-head { display: flex; align-items: center; gap: 12px; padding-bottom: 12px; border-bottom: 2px solid var(--cyan-dim);
+  font: 700 17px var(--mono); letter-spacing: 3px; color: var(--cyan); }
+.chat-head i { width: 12px; height: 12px; border-radius: 50%; background: var(--good); box-shadow: 0 0 10px var(--good); }
+.msg { max-width: 80%; padding: 14px 22px 16px; border-radius: 22px; font: 600 32px/1.25 var(--ui); }
+.msg small { display: block; margin-bottom: 4px; font: 700 13px var(--mono); letter-spacing: 2px; opacity: .75; }
+.msg.me { align-self: flex-end; background: #e9f6ff; color: var(--on); border-bottom-right-radius: 6px; }
+.msg.bot { align-self: flex-start; background: rgba(56,225,255,.13); border: 2px solid var(--cyan-dim); border-bottom-left-radius: 6px; }
+.msg.bot b { color: var(--yellow); font-weight: 700; }
+.chat .meter { align-self: flex-start; margin-left: 6px; }
+.composer { margin-top: auto; display: flex; align-items: center; gap: 16px; padding: 16px 20px; border-radius: 18px;
+  border: 2px solid var(--yellow); background: rgba(4,12,30,.9); box-shadow: 0 0 22px rgba(255,210,74,.25); }
+.composer p { flex: 1; font: 600 34px/1.25 var(--ui); color: #fff; }
+.composer small { display: block; font: 700 13px var(--mono); letter-spacing: 2px; color: var(--yellow); margin-bottom: 4px; }
+.send { width: 54px; height: 54px; flex: none; border-radius: 50%; display: grid; place-items: center; background: var(--yellow); }

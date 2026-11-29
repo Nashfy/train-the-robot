@@ -91,8 +91,8 @@ const ICONS = {
   search: '<circle cx="27" cy="27" r="15"/><path d="M38 38l15 15"/><path d="M27 19v4M27 31v4M19 27h4M31 27h4"/>',
   feed: '<rect x="18" y="5" width="28" height="54" rx="6"/><path d="M28 23l12 8-12 8z"/><path d="M28 52h8"/>',
 };
-const iconSVG = (key, size = 64) => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true" fill="none"
-  stroke="#38e1ff" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[key]}</svg>`;
+const iconSVG = (key, size = 64, color = '#38e1ff') => `<svg viewBox="0 0 64 64" width="${size}" height="${size}" aria-hidden="true" fill="none"
+  stroke="${color}" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">${ICONS[key]}</svg>`;
 
 // ---------- shell ----------
 const $ = id => document.getElementById(id);

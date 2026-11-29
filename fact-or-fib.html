@@ -94,9 +94,10 @@ function start() {
     label: i => `QUESTION ${two(i + 1)} / 08`,
     title: 'Fact or Robo-fib?',
     prompt: () => "Here's my answer. Is it a fact or a fib?",
-    render: f => `<div class="qa">
-        <p class="who">YOU ASKED</p><p class="big">${f.q}</p>
-        <p class="who">ROBO SAYS</p><p class="big" style="color:var(--yellow)">"${f.a}"</p>
+    render: f => `<div class="chat">
+        <div class="chat-head"><i></i>CHAT WITH ROBO</div>
+        <div class="msg me"><small>YOU</small>${f.q}</div>
+        <div class="msg bot"><small>ROBO</small><b>${f.a}</b></div>
         <div class="meter"><span class="txt">Robo is</span><div class="gauge"><div class="fill" style="width:${f.conf}%"></div></div><span class="txt">${f.conf}% sure</span></div>
       </div>`,
     choices: [{ text: 'FACT', cls: 'friendly', icon: ICO_OK, value: true }, { text: 'FIB', cls: 'grumpy', icon: ICO_NO, value: false }],

@@ -20,19 +20,26 @@
 <script id="logic">
 // The arcade's games, in menu order. ready = the page exists (check.js keeps this honest).
 const GAMES = [
-  { file: 'train-the-robot.html', name: 'Train the Robot', icon: 'robot', mins: 2, ready: true,
+  { file: 'train-the-robot.html', name: 'Train the Robot', icon: 'robot', mins: 2, ready: true, color: '#ffd24a',
+    blurb: 'Teach Robo, trick Robo, then fix Robo.',
     lesson: 'AI learns from examples, and bad data makes bad AI.' },
-  { file: 'real-or-ai.html', name: 'Real or AI?', icon: 'photo', mins: 1, ready: true,
+  { file: 'real-or-ai.html', name: 'Real or AI?', icon: 'photo', mins: 1, ready: true, color: '#ff7eb6',
+    blurb: 'Can you spot the AI picture?',
     lesson: 'AI pictures can look real. Look for clues and check where a picture came from.' },
-  { file: 'fact-or-fib.html', name: 'Fact or Robo-fib?', icon: 'fib', mins: 1, ready: true,
+  { file: 'fact-or-fib.html', name: 'Fact or Robo-fib?', icon: 'fib', mins: 1, ready: true, color: '#ff9f43',
+    blurb: 'Catch Robo making things up.',
     lesson: 'AI can sound sure and still be wrong. Check another source.' },
-  { file: 'be-the-chatbot.html', name: 'Be the Chatbot', icon: 'chat', mins: 2, ready: true,
+  { file: 'be-the-chatbot.html', name: 'Be the Chatbot', icon: 'chat', mins: 2, ready: true, color: '#a58bff',
+    blurb: 'Guess the next word like a chatbot.',
     lesson: 'Chatbots write by predicting the next likely word, one word at a time.' },
-  { file: 'share-or-shush.html', name: 'Share or Shush?', icon: 'shush', mins: 1, ready: true,
+  { file: 'share-or-shush.html', name: 'Share or Shush?', icon: 'shush', mins: 1, ready: true, color: '#5ef0b0',
+    blurb: "What's safe to tell a chatbot?",
     lesson: 'Never share passwords, addresses or private details with a chatbot.' },
-  { file: 'wheres-the-ai.html', name: "Where's the AI?", icon: 'search', mins: 1, ready: true,
+  { file: 'wheres-the-ai.html', name: "Where's the AI?", icon: 'search', mins: 1, ready: true, color: '#38e1ff',
+    blurb: 'Find the AI in everyday things.',
     lesson: 'AI is already inside lots of everyday things.' },
-  { file: 'feed-the-feed.html', name: 'Feed the Feed', icon: 'feed', mins: 2, ready: true,
+  { file: 'feed-the-feed.html', name: 'Feed the Feed', icon: 'feed', mins: 2, ready: true, color: '#ff6b81',
+    blurb: 'See how apps learn what you like.',
     lesson: 'Recommendation AI shows you more of what you click. Explore on purpose.' },
 ];
 </script>
@@ -43,11 +50,16 @@ function tick(k) { $('ticker').textContent = TICKER[k % TICKER.length]; later(()
 
 function init() {
   setRobo('happy'); say("Hi! Pick any game. I'll be your study buddy!");
+  // Bento menu: Train the Robot is the tall featured tile, the other six fill a 3 x 2 grid. Each game has its own colour.
   $('menuGrid').innerHTML = GAMES.map((g, i) => {
-    const body = `${iconSVG(g.icon, 56)}<span class="gname">${g.name}</span><span class="glesson">${g.lesson}</span>
+    const featured = i === 0;
+    const body = `${featured ? '<span class="start-here">START HERE</span>' : ''}
+      <span class="gicon">${iconSVG(g.icon, featured ? 40 : 36, g.color)}</span>
+      <span class="gname">${g.name}</span><span class="gblurb">${g.blurb}</span>
+      ${featured ? `<span class="featured-mons">${[{ c: 0, m: 0, h: 2, e: 1, s: 1 }, { c: 1, m: 1, h: 1, e: 0, s: 0 }, { c: 3, m: 0, h: 0, e: 2, s: 1 }].map(x => monsterSVG(x, 76)).join('')}</span>` : ''}
       <span class="gtime">${g.ready ? `ABOUT ${g.mins} MIN` : 'COMING SOON'}</span>`;
-    return g.ready ? `<a class="game-card${i === 0 ? ' featured' : ''}" href="${g.file}">${body}</a>`
-                   : `<div class="game-card soon">${body}</div>`;
+    const attrs = `class="game-card${featured ? ' featured' : ''}${g.ready ? '' : ' soon'}" style="--c:${g.color}"`;
+    return g.ready ? `<a ${attrs} href="${g.file}">${body}</a>` : `<div ${attrs}>${body}</div>`;
   }).join('');
   show('menu'); tick(0);
 }

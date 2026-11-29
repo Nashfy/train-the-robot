@@ -60,7 +60,7 @@ const CARDS = [
   { text: 'Help me write a birthday poem for my cat.', share: true,
     why: "Nothing private here. Have fun!" },
   { text: 'My password is Sunflower123. Can you remember it for me?', share: false,
-    why: 'Never share passwords with any chatbot or website you didn\'t log in to.' },
+    why: 'Never type a password into a chatbot.' },
   { text: 'My bank card PIN is 4821.', share: false,
     why: 'PINs and bank details must always stay private.' },
   { text: "Here's my full home address and postcode.", share: false,
@@ -95,7 +95,9 @@ function start() {
     label: i => `CARD ${two(i + 1)} / 10`,
     title: 'Share or Shush?',
     prompt: () => 'Would you type this into a chatbot?',
-    render: c => `<div class="qa"><p class="who">YOU'RE ABOUT TO TYPE</p><div class="typed">"${c.text}"</div></div>`,
+    render: c => `<div class="chat"><div class="chat-head"><i></i>CHAT WITH A CHATBOT</div>
+        <div class="msg bot"><small>CHATBOT</small>Hi! How can I help you today?</div>
+        <div class="composer"><p><small>YOU'RE ABOUT TO SEND</small>${c.text}</p><span class="send"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M5 16l22-10-8 22-3-9z" fill="#06142b"/></svg></span></div></div>`,
     choices: [{ text: 'SHARE', cls: 'friendly', icon: ICO_SHARE, value: true }, { text: 'SHUSH', cls: 'grumpy', icon: ICO_SHUSH, value: false }],
     correct: (c, saidShare) => c.share === saidShare,
     reveal: (c, ok) => {
