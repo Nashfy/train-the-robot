@@ -157,4 +157,19 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   for (let i = 0; i < 50; i++) { const t = D.nextTopic(g, rand); assert(t >= 0 && t < 6); }
 }
 
+// --- real-or-ai.html ---
+{
+  const R = logic('real-or-ai.html', ['IMAGES', 'pickRounds', 'NO_CLUE']);
+  assert.equal(R.IMAGES.filter(x => x.ai).length, 6);
+  assert.equal(R.IMAGES.filter(x => !x.ai).length, 6);
+  R.IMAGES.forEach(x => { assert(exists(x.file), `missing ${x.file}`); assert(x.clue && x.credit, x.file); });
+  assert(R.IMAGES.filter(x => x.ai && x.clue === R.NO_CLUE).length <= 2, 'at most 2 no-clue AI pictures');
+  const size = R.IMAGES.reduce((a, x) => a + fs.statSync(path.join(__dirname, x.file)).size, 0);
+  assert(size <= 5 * 1024 * 1024, `img/ too big: ${size}`);
+  for (let i = 0; i < 100; i++) {
+    const r = R.pickRounds(rand);
+    assert.equal(r.length, 10); assert.equal(r.filter(x => x.ai).length, 5); assert.equal(new Set(r).size, 10);
+  }
+}
+
 console.log('all checks passed');

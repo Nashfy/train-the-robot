@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Real or AI?</title>
+<link rel="stylesheet" href="academy.css">
+<style>
+.photo { position: relative; width: 680px; height: 380px; border-radius: 14px; overflow: hidden; border: 2px solid var(--cyan-dim); background: rgba(4,12,30,.95); }
+.photo img { width: 100%; height: 100%; object-fit: contain; display: block; }
+.photo span { display: none; position: absolute; inset: 0; align-items: center; justify-content: center; font: 700 28px var(--ui); color: var(--muted); }
+.photo.missing img { display: none; }
+.photo.missing span { display: flex; }
+.credits { font: 600 13px/1.4 var(--mono); color: var(--muted); }
+</style>
+</head>
+<body>
+<div id="stage">
+  <section class="screen" id="intro" data-nohud>
+    <div class="board" style="height:500px">
+      <p class="kicker">ROBO ACADEMY // REAL OR AI?</p>
+      <p class="title" style="font-size:88px">Real or AI?</p>
+      <p class="intro-how">10 pictures. Some are real photos, some were made by AI. Can you tell which is which?</p>
+      <div id="introIcon"></div>
+    </div>
+    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="start()">Start</button></div>
+  </section>
+
+  <section class="screen" id="play">
+    <div class="board" id="qBoard" style="height:450px"></div>
+    <div class="reveal" id="qReveal"></div>
+    <div class="choice" id="qChoices"></div>
+  </section>
+
+  <section class="screen" id="end" data-nohud>
+    <div class="report">
+      <p class="kicker">ROBO ACADEMY // PICTURE DETECTIVE REPORT</p>
+      <p class="rc-title" id="endHead"></p>
+      <ul class="rc-list">
+        <li><span data-tick></span>AI pictures can look real.</li>
+        <li><span data-tick></span>Look for clues, and check where a picture came from.</li>
+      </ul>
+      <p class="credits" id="credits"></p>
+      <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+    </div>
+  </section>
+</div>
+<script src="academy.js"></script>
+<script id="logic">
+// All images from Pixabay (free Content License). ai: true only where Pixabay labels the image "AI generated"
+// (and uploaded 2023+). Clues describe only what is actually visible in each picture.
+const NO_CLUE = "No visible clue: this one fools most people. That's why you check where a picture came from.";
+const IMAGES = [
+  { file: 'img/cat-1.jpg', ai: false, credit: 'pfreedom / Pixabay',
+    clue: 'Real photo. The shadows and the slightly messy fur look natural.' },
+  { file: 'img/cat-2.jpg', ai: true, credit: 'tylijura / Pixabay',
+    clue: 'The fur and the wall look painted, with brush-stroke textures.' },
+  { file: 'img/rice-1.jpg', ai: true, credit: 'mahbub04047 / Pixabay', clue: NO_CLUE },
+  { file: 'img/rice-2.jpg', ai: false, credit: 'takedahrs / Pixabay',
+    clue: 'Real photo. The grains are uneven and messy, like real food.' },
+  { file: 'img/coffee-1.jpg', ai: false, credit: 'engin_akyurt / Pixabay',
+    clue: "Real photo. The pen, the notebook's spiral and its lines all look right." },
+  { file: 'img/coffee-2.png', ai: true, credit: 'jenskuvain / Pixabay',
+    clue: 'Look at the spoon: it is a strange, flat shape. AI often gets small objects wrong.' },
+  { file: 'img/street-1.jpg', ai: true, credit: 'pixellabs / Pixabay',
+    clue: 'The tree trunk has strange lumps, and the people far away are blurry blobs.' },
+  { file: 'img/street-2.png', ai: false, credit: 'Pexels / Pixabay',
+    clue: 'No clue! Some real photos just look perfect.' },
+  { file: 'img/books-1.jpg', ai: false, credit: 'garten-gg / Pixabay',
+    clue: 'Real photo. The worn, scratched spines are full of real detail.' },
+  { file: 'img/books-2.jpg', ai: true, credit: 'aristal / Pixabay',
+    clue: "Look at the open book: the 'writing' is just grey squiggles, not real words." },
+  { file: 'img/lake-1.jpg', ai: true, credit: 'naturevide / Pixabay', clue: NO_CLUE },
+  { file: 'img/lake-2.jpg', ai: false, credit: 'jameswheeler / Pixabay',
+    clue: 'Real photo of a lake in Alberta, Canada. Some real places just look unreal!' },
+];
+// 5 AI + 5 real, shuffled.
+const pickRounds = rand => shuffle([...pick(IMAGES.filter(x => x.ai), 5, rand), ...pick(IMAGES.filter(x => !x.ai), 5, rand)], rand);
+</script>
+<script>
+const ICO_REAL = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linejoin="round"><rect x="4" y="11" width="32" height="22" rx="4"/><path d="M14 11l3-5h6l3 5"/><circle cx="20" cy="22" r="6"/></svg>';
+const ICO_AI = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linejoin="round"><rect x="8" y="12" width="24" height="20" rx="5"/><path d="M20 12V6"/><circle cx="20" cy="5" r="2"/><path d="M15 21h.5M25 21h.5M15 27h10"/></svg>';
+
+function init() {
+  setRobo('happy'); say('Some pictures are real, some were made by AI. Can you spot them?');
+  $('introIcon').innerHTML = iconSVG('photo', 110);
+  $('credits').textContent = 'Pictures from Pixabay (free licence): ' + IMAGES.map(x => x.credit.replace(' / Pixabay', '')).join(', ') + '.';
+  IMAGES.forEach(x => { new Image().src = x.file; }); // preload so pictures appear instantly
+  show('intro');
+}
+
+function start() {
+  let streak = 0;
+  quiz({
+    items: pickRounds(Math.random),
+    label: i => `PICTURE ${two(i + 1)} / 10  ·  STREAK ${streak}`,
+    title: 'Real or AI?',
+    prompt: () => 'Real photo, or made by AI?',
+    render: x => `<div class="photo"><img src="${x.file}" alt="" onerror="this.parentNode.classList.add('missing')"><span>Picture missing</span></div>`,
+    choices: [{ text: 'REAL', cls: 'friendly', icon: ICO_REAL, value: false }, { text: 'AI', cls: 'grumpy', icon: ICO_AI, value: true }],
+    correct: (x, saidAI) => x.ai === saidAI,
+    onScore: ok => { streak = ok ? streak + 1 : 0; },
+    reveal: (x, ok) => {
+      say(x.ai ? 'That one was made by AI!' : "That's a real photo!");
+      return `<b class="${ok ? 'yes' : 'no'}">${ok ? 'Right!' : 'Not quite!'}</b> It's ${x.ai ? 'AI-made' : 'a real photo'}. ${x.clue}`;
+    },
+    finish: right => {
+      show('end'); disarmIdle();
+      setRobo(right >= 8 ? 'happy' : 'think');
+      say(right >= 8 ? 'Wow, sharp eyes!' : 'AI pictures are getting really hard to spot!');
+      $('endHead').textContent = `You got ${right} of 10 right!`;
+      later(goArcade, 15000);
+    },
+  });
+}
+</script>
+</body>
+</html>
