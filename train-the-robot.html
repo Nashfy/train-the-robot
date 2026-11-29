@@ -4,184 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Train the Robot</title>
-<style>
-/* Robo Academy: a future classroom. Holographic smartboard, hover-pad, glowing HUD.
-   System fonts only (offline): Bahnschrift for text, Cascadia/Consolas for small HUD labels. */
-:root {
-  --text: #eaf6ff; --muted: #a9c1de; --cyan: #38e1ff; --cyan-dim: rgba(56,225,255,.45);
-  --panel: rgba(14,36,72,.82); --deep: #050a1a;
-  --yellow: #ffd24a; --mint: #5ef0b0; --coral: #ff9aa9; --good: #3ef0a0; --bad: #ff5d7a; --on: #06142b;
-  --ui: "Bahnschrift", "Segoe UI", system-ui, sans-serif;
-  --mono: "Cascadia Code", "Consolas", ui-monospace, monospace;
-}
-* { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; background: #02050d; color: var(--text);
-  font-family: var(--ui); user-select: none; -webkit-user-select: none; touch-action: none; }
-#stage { position: absolute; left: 50%; top: 50%; width: 1366px; height: 768px; transform-origin: center; overflow: hidden; font-size: 28px;
-  background: radial-gradient(ellipse at 72% -10%, rgba(56,225,255,.20), transparent 55%),
-              radial-gradient(ellipse at 8% 110%, rgba(124,92,255,.22), transparent 50%),
-              linear-gradient(180deg, #0a1636, var(--deep)); }
-#stage::before { content: ""; position: absolute; left: -25%; right: -25%; bottom: -10px; height: 300px; pointer-events: none; z-index: -1;
-  background: linear-gradient(rgba(56,225,255,.45) 2px, transparent 2px) 0 0 / 64px 44px,
-              linear-gradient(90deg, rgba(56,225,255,.45) 2px, transparent 2px) 0 0 / 64px 44px;
-  transform: perspective(520px) rotateX(62deg); transform-origin: bottom;
-  -webkit-mask-image: linear-gradient(transparent, #000 55%); mask-image: linear-gradient(transparent, #000 55%); }
-#stage::after { content: ""; position: absolute; inset: -40px; pointer-events: none; opacity: .7; z-index: -1;
-  background-image: radial-gradient(2px 2px at 20% 30%, #38e1ff, transparent), radial-gradient(2px 2px at 62% 18%, #fff, transparent),
-    radial-gradient(3px 3px at 82% 58%, #38e1ff, transparent), radial-gradient(2px 2px at 36% 72%, #ffd24a, transparent),
-    radial-gradient(2px 2px at 91% 12%, #fff, transparent), radial-gradient(3px 3px at 9% 84%, #38e1ff, transparent),
-    radial-gradient(2px 2px at 50% 50%, #fff, transparent), radial-gradient(2px 2px at 72% 88%, #ffd24a, transparent);
-  animation: drift 16s linear infinite alternate; }
-@keyframes drift { from { translate: 0 0; } to { translate: -30px -50px; } }
-p { margin: 0; }
-
-/* Robo on a hover-pad */
-#side { position: absolute; left: 0; top: 0; width: 418px; height: 768px; display: flex; flex-direction: column;
-  align-items: center; justify-content: flex-end; padding-bottom: 22px; }
-#side::after { content: ""; position: absolute; right: 0; top: 40px; bottom: 40px; width: 2px;
-  background: linear-gradient(transparent, var(--cyan-dim), transparent); }
-#bubble { position: relative; width: 340px; min-height: 130px; margin-bottom: 30px; padding: 30px 22px 20px;
-  display: flex; align-items: center; justify-content: center; text-align: center;
-  background: var(--panel); border: 2px solid rgba(56,225,255,.6); border-radius: 18px; font: 600 27px/1.25 var(--ui);
-  box-shadow: 0 0 26px rgba(56,225,255,.2), inset 0 0 18px rgba(56,225,255,.08); }
-#bubble::before { content: "ROBO"; position: absolute; top: -14px; left: 20px; padding: 2px 10px; border-radius: 6px;
-  font: 700 15px var(--mono); letter-spacing: 3px; color: var(--on); background: var(--cyan); }
-#bubble::after { content: ""; position: absolute; bottom: -13px; left: calc(50% - 11px); width: 22px; height: 22px;
-  background: #0f2650; border-right: 2px solid rgba(56,225,255,.6); border-bottom: 2px solid rgba(56,225,255,.6); transform: rotate(45deg); }
-#robo { margin-bottom: -46px; position: relative; z-index: 1; animation: float 3.2s ease-in-out infinite; filter: drop-shadow(0 0 14px rgba(56,225,255,.25)); }
-@keyframes float { 0%, 100% { translate: 0 0; } 50% { translate: 0 -9px; } }
-
-/* HUD header */
-#hud { position: absolute; left: 452px; right: 36px; top: 16px; height: 72px; display: flex; align-items: center; justify-content: space-between; }
-#hudNum { font: 700 16px var(--mono); letter-spacing: 4px; color: var(--cyan); }
-#hudTitle { font: 700 38px var(--ui); }
-#stars { display: flex; gap: 8px; }
-
-.screen { position: absolute; left: 446px; right: 30px; top: 100px; bottom: 22px; display: none;
-  flex-direction: column; align-items: center; justify-content: flex-start; gap: 16px; text-align: center; }
-#start, #end { top: 22px; justify-content: center; }
-.screen.on { display: flex; }
-
-/* Holographic smartboard */
-.board { position: relative; width: 100%; padding: 24px 30px 26px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
-  background: linear-gradient(rgba(56,225,255,.06) 1px, transparent 1px) 0 0 / 100% 32px,
-              linear-gradient(90deg, rgba(56,225,255,.06) 1px, transparent 1px) 0 0 / 32px 100%,
-              linear-gradient(160deg, rgba(20,52,102,.88), rgba(8,22,50,.94));
-  border: 2px solid var(--cyan-dim); border-radius: 20px;
-  box-shadow: 0 0 0 6px rgba(56,225,255,.06), 0 0 44px rgba(56,225,255,.16), inset 0 0 32px rgba(56,225,255,.08); }
-.board::before, .board::after { content: ""; position: absolute; width: 36px; height: 36px; border: 4px solid var(--cyan); }
-.board::before { top: -7px; left: -7px; border-right: 0; border-bottom: 0; border-radius: 16px 0 0 0; }
-.board::after { bottom: -7px; right: -7px; border-left: 0; border-top: 0; border-radius: 0 0 16px 0; }
-.txt { font: 500 28px/1.3 var(--ui); max-width: 840px; }
-.txt.small { font-size: 22px; color: var(--muted); }
-.kicker { font: 700 18px var(--mono); letter-spacing: 5px; color: var(--cyan); }
-.title { font: 800 92px/1.05 var(--ui); letter-spacing: -1px; color: transparent; filter: drop-shadow(0 0 20px rgba(56,225,255,.55));
-  background: linear-gradient(100deg, #fff 0%, #fff 38%, var(--cyan) 48%, var(--yellow) 52%, #fff 62%, #fff 100%) 0 0 / 260% 100%;
-  -webkit-background-clip: text; background-clip: text; animation: shimmer 3.6s linear infinite; }
-@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -160% 0; } }
-.score { font: 700 72px/1.1 var(--ui); color: #fff; text-shadow: 0 0 20px rgba(56,225,255,.7); }
-.hint { font: 600 17px var(--mono); color: var(--muted); letter-spacing: 1px; }
-.ticker { font: 700 22px var(--mono); color: var(--cyan); letter-spacing: 1px; min-height: 30px; }
-.ticker::after { content: "_"; animation: blink 1s steps(1) infinite; }
-@keyframes blink { 50% { opacity: 0; } }
-.ask { font: 700 30px var(--ui); }
-.row { display: flex; gap: 22px; align-items: center; justify-content: center; }
-
-/* Big glowing buttons */
-button { font: 700 32px var(--ui); color: var(--on); background: #e9f6ff; cursor: pointer;
-  border: 3px solid rgba(255,255,255,.85); border-radius: 18px; min-height: 84px; min-width: 230px; padding: 10px 34px;
-  display: inline-flex; align-items: center; justify-content: center; gap: 14px;
-  box-shadow: 0 0 0 4px rgba(56,225,255,.18), 0 10px 26px rgba(0,0,0,.35), inset 0 -5px 0 rgba(6,20,43,.18);
-  transition: transform .15s ease-out, box-shadow .15s ease-out, opacity .15s; }
-button:active { transform: translateY(3px) scale(.98); }
-button:focus-visible { outline: 4px solid #fff; outline-offset: 4px; }
-button:disabled { opacity: .4; cursor: default; box-shadow: none; }
-.go { background: var(--yellow); box-shadow: 0 0 0 4px rgba(255,210,74,.25), 0 0 30px rgba(255,210,74,.45), inset 0 -5px 0 rgba(6,20,43,.18); }
-.huge { font-size: 48px; padding: 14px 84px; min-height: 100px; }
-.friendly { background: var(--mint); box-shadow: 0 0 0 4px rgba(62,240,160,.22), 0 0 24px rgba(62,240,160,.35), inset 0 -5px 0 rgba(6,20,43,.18); }
-.grumpy { background: var(--coral); box-shadow: 0 0 0 4px rgba(255,93,122,.22), 0 0 24px rgba(255,93,122,.35), inset 0 -5px 0 rgba(6,20,43,.18); }
-
-/* Attract mode on the start screen */
-#startMons svg { animation: bob 1.8s ease-in-out infinite; }
-#startMons svg:nth-child(2) { animation-delay: .25s; } #startMons svg:nth-child(3) { animation-delay: .5s; }
-@keyframes bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 -16px; } }
-#start .go { animation: pulse 1.8s ease-in-out infinite; }
-@keyframes pulse { 0%, 100% { box-shadow: 0 0 0 4px rgba(255,210,74,.25), 0 0 30px rgba(255,210,74,.45); }
-  50% { box-shadow: 0 0 0 14px rgba(255,210,74,.12), 0 0 70px rgba(255,210,74,.8); } }
-
-/* Chips, cards, slots */
-.chip { display: inline-flex; align-items: center; gap: 6px; font: 700 20px var(--ui); color: var(--on);
-  padding: 3px 14px 3px 5px; border: 2px solid rgba(255,255,255,.85); border-radius: 999px; background: #e9f6ff; }
-.chip.f { background: var(--mint); } .chip.g { background: var(--coral); }
-.chip.q { padding: 3px 18px; color: var(--text); background: rgba(5,14,34,.9); border-color: var(--cyan-dim); }
-.grid { display: grid; grid-template-columns: repeat(4, 160px); gap: 12px 22px; justify-content: center; }
-.cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
-#cards { display: flex; gap: 14px; }
-.card { position: relative; width: 132px; padding: 6px 4px 10px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer;
-  background: rgba(6,18,42,.9); border: 2px solid var(--cyan-dim); border-radius: 16px; box-shadow: 0 0 16px rgba(56,225,255,.12); }
-.grid .card { width: 152px; }
-.card.sel { outline: 4px solid var(--yellow); outline-offset: 4px; box-shadow: 0 0 26px rgba(255,210,74,.5); }
-.card.picked { border-color: var(--yellow); }
-.badge { position: absolute; top: -14px; right: -12px; width: 46px; height: 46px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  background: #06142b; border: 2px solid var(--good); box-shadow: 0 0 14px rgba(62,240,160,.6); }
-#slots { gap: 14px; min-height: 124px; }
-.slot { width: 104px; height: 122px; display: flex; flex-direction: column; align-items: center; justify-content: center;
-  background: rgba(6,18,42,.9); border: 2px solid var(--cyan-dim); border-radius: 14px; box-shadow: 0 0 14px rgba(56,225,255,.12); }
-.slot.empty { background: transparent; border-style: dashed; border-color: rgba(56,225,255,.3); box-shadow: none; }
-
-/* Test: scan line + LED confidence gauge */
-#testRun, #testDone { display: flex; flex-direction: column; align-items: center; gap: 14px; }
-.scan { position: relative; display: inline-block; }
-.scan::after { content: ""; position: absolute; left: -12%; right: -12%; top: 0; height: 6px; border-radius: 3px;
-  background: linear-gradient(90deg, transparent, rgba(56,225,255,.95), transparent); box-shadow: 0 0 18px rgba(56,225,255,.9);
-  animation: scan 1.1s ease-in-out forwards; }
-@keyframes scan { from { top: 0; opacity: 1; } 90% { opacity: 1; } to { top: 100%; opacity: 0; } }
-.meter { display: flex; align-items: center; gap: 16px; }
-.gauge { position: relative; width: 400px; height: 34px; border: 2px solid rgba(56,225,255,.6); border-radius: 8px; background: rgba(4,12,30,.85); overflow: hidden; }
-.gauge::after { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 16px, rgba(4,12,30,.95) 16px 20px); }
-#confBar { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, var(--cyan), var(--yellow)); transition: width .5s ease-out; }
-#tally { display: flex; align-items: center; gap: 10px; font: 700 18px var(--mono); letter-spacing: 2px; color: var(--muted); }
-#tally i { width: 18px; height: 18px; border-radius: 50%; border: 2px solid var(--cyan-dim); }
-#tally i.on { background: var(--cyan); box-shadow: 0 0 10px var(--cyan); }
-
-/* Training report */
-.report { position: relative; width: 840px; padding: 30px 46px 28px; text-align: left; display: flex; flex-direction: column; gap: 14px;
-  background: linear-gradient(160deg, rgba(20,52,102,.94), rgba(8,22,50,.97)); border: 2px solid rgba(56,225,255,.55); border-radius: 22px;
-  box-shadow: 0 0 0 6px rgba(56,225,255,.06), 0 0 50px rgba(56,225,255,.22); }
-#sticker { position: absolute; top: -44px; right: -36px; transform: rotate(12deg); filter: drop-shadow(0 0 16px rgba(255,210,74,.7)); }
-.rc-title { font: 800 46px var(--ui); color: #fff; }
-.rc-names { display: flex; gap: 60px; font: 600 26px var(--ui); color: var(--muted); }
-.rc-names em { font-style: normal; font-weight: 700; color: var(--yellow); }
-.rc-list { list-style: none; margin: 4px 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.rc-list li { display: flex; align-items: center; gap: 14px; font: 600 28px var(--ui); }
-.rc-comment { font: 700 27px var(--ui); color: var(--yellow); }
-.report button { align-self: center; margin-top: 6px; }
-
-.pop { animation: pop .3s cubic-bezier(.2,.9,.3,1.3); }
-@keyframes pop { from { transform: scale(.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
-.shake { animation: shake .35s; }
-@keyframes shake { 0%, 100% { translate: 0; } 25% { translate: -9px; } 75% { translate: 9px; } }
-@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
-</style>
+<link rel="stylesheet" href="academy.css">
 </head>
 <body>
 <div id="stage">
-  <div id="side">
-    <div id="bubble" role="status"></div>
-    <div id="robo"></div>
-    <svg viewBox="0 0 360 120" width="360" height="120" aria-hidden="true">
-      <defs><radialGradient id="padGlow"><stop offset="0" stop-color="#38e1ff" stop-opacity=".5"/><stop offset="1" stop-color="#38e1ff" stop-opacity="0"/></radialGradient></defs>
-      <ellipse cx="180" cy="44" rx="176" ry="46" fill="url(#padGlow)"/>
-      <path d="M50 40 V70 A130 26 0 0 0 310 70 V40 Z" fill="#0b1a3a" stroke="#38e1ff" stroke-width="2"/>
-      <ellipse cx="180" cy="40" rx="130" ry="26" fill="#12305e" stroke="#38e1ff" stroke-width="3"/>
-      <ellipse cx="180" cy="40" rx="96" ry="18" fill="none" stroke="rgba(56,225,255,.55)" stroke-width="2" stroke-dasharray="7 7"/>
-      <circle cx="80" cy="82" r="4" fill="#38e1ff"/><circle cx="180" cy="95" r="4" fill="#ffd24a"/><circle cx="280" cy="82" r="4" fill="#38e1ff"/>
-    </svg>
-  </div>
-
-  <header id="hud"><div><p id="hudNum"></p><p id="hudTitle"></p></div><div id="stars"></div></header>
-
-  <section class="screen" id="start">
+  <section class="screen" id="start" data-nohud>
     <div class="board" style="height:520px">
       <p class="kicker">ROBO ACADEMY // AI TRAINING</p>
       <p class="title">Train the Robot</p>
@@ -189,7 +16,7 @@ button:disabled { opacity: .4; cursor: default; box-shadow: none; }
       <div class="row" id="startMons"></div>
       <p class="ticker" id="ticker"></p>
     </div>
-    <button class="go huge" onclick="startGame()">Start</button>
+    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="startGame()">Start</button></div>
     <p class="hint">Press F11 for fullscreen.</p>
   </section>
 
@@ -252,7 +79,7 @@ button:disabled { opacity: .4; cursor: default; box-shadow: none; }
     </div>
   </section>
 
-  <section class="screen" id="end">
+  <section class="screen" id="end" data-nohud>
     <div class="report">
       <div id="sticker"></div>
       <p class="kicker">ROBO ACADEMY // TRAINING REPORT</p>
@@ -265,11 +92,12 @@ button:disabled { opacity: .4; cursor: default; box-shadow: none; }
         <li><span data-tick></span>Wrong labels teach AI wrong answers.</li>
       </ul>
       <p class="rc-comment" id="final"></p>
-      <button class="go" onclick="reset()">Play again</button>
+      <div class="row"><button class="go" onclick="reset()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
     </div>
   </section>
 </div>
 
+<script src="academy.js"></script>
 <script id="learner">
 // Monster = {c colour 0 blue|1 orange|2 green|3 purple, m mouth 0 smile|1 frown, h horns 0-2, e eyes-1 0-2, s spots 0|1}
 // Label: 0 = Friendly, 1 = Grumpy. Truth is the mouth.
@@ -335,112 +163,14 @@ function round3Hint(picks) { // picks: [[cardIndex, label]]
 }
 </script>
 <script>
-// ---------- art (all SVG, no emoji) ----------
-const COLOURS = ['#3b82f6', '#f97316', '#22c55e', '#a855f7'];
-const EYES = [[[100, 98, 22]], [[74, 98, 17], [126, 98, 17]], [[64, 104, 14], [100, 86, 14], [136, 104, 14]]];
-const INK = '#1f2a44';
-
-function monsterSVG(x, size = 200) {
-  const col = COLOURS[x.c];
-  const horn = (cx, tilt) => `<path d="M${cx - 13} 62 Q${cx + tilt} 4 ${cx + 13} 60 Z" fill="#fde68a" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
-  let s = `<svg viewBox="0 0 200 200" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="100" cy="194" rx="66" ry="6" fill="rgba(56,225,255,.28)"/>`;
-  if (x.h === 1) s += horn(100, 0);
-  if (x.h === 2) s += horn(62, -16) + horn(138, 16);
-  s += `<ellipse cx="68" cy="188" rx="20" ry="10" fill="${col}" stroke="${INK}" stroke-width="5"/>
-    <ellipse cx="132" cy="188" rx="20" ry="10" fill="${col}" stroke="${INK}" stroke-width="5"/>
-    <path d="M100 42 C152 42 178 84 178 124 C178 168 146 186 100 186 C54 186 22 168 22 124 C22 84 48 42 100 42 Z" fill="${col}" stroke="${INK}" stroke-width="5"/>`;
-  if (x.s) s += [[36, 120, 8], [164, 120, 8], [70, 172, 7], [130, 172, 7], [100, 58, 6]]
-    .map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}" fill="#fff" opacity=".45"/>`).join('');
-  for (const [ex, ey, r] of EYES[x.e]) {
-    s += `<circle cx="${ex}" cy="${ey}" r="${r}" fill="#fff" stroke="${INK}" stroke-width="4"/>
-      <circle cx="${ex + 2}" cy="${ey + 3}" r="${r * .5}" fill="${INK}"/>
-      <circle cx="${ex - r * .15}" cy="${ey - r * .05}" r="${r * .18}" fill="#fff"/>`;
-    if (x.m === 1) { // angry brows slope down toward the middle
-      const top = ey - r - 13, low = ey - r - 2;
-      s += ex === 100
-        ? `<path d="M${ex - r - 4} ${top} L${ex} ${low} L${ex + r + 4} ${top}" stroke="${INK}" stroke-width="7" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
-        : `<path d="M${ex < 100 ? ex - r : ex + r} ${top} L${ex < 100 ? ex + r : ex - r} ${low}" stroke="${INK}" stroke-width="7" stroke-linecap="round"/>`;
-    }
-  }
-  s += x.m === 0
-    ? `<circle cx="48" cy="146" r="11" fill="#f472b6" opacity=".55"/><circle cx="152" cy="146" r="11" fill="#f472b6" opacity=".55"/>
-       <path d="M64 138 Q100 182 136 138 Q100 154 64 138 Z" fill="#7f1d1d" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`
-    : `<path d="M70 164 Q100 134 130 164" fill="none" stroke="${INK}" stroke-width="8" stroke-linecap="round"/>`;
-  return s + '</svg>';
-}
-
-function roboSVG(mood) {
-  const light = { happy: '#22c55e', think: '#facc15', oops: '#ef4444' }[mood];
-  const face = {
-    happy: `<path d="M64 94 q13 -16 26 0 M110 94 q13 -16 26 0" stroke="#67e8f9" stroke-width="7" fill="none" stroke-linecap="round"/>
-            <path d="M78 112 q22 16 44 0" stroke="#67e8f9" stroke-width="6" fill="none" stroke-linecap="round"/>`,
-    think: `<circle cx="77" cy="90" r="9" fill="#67e8f9"/><circle cx="123" cy="84" r="9" fill="#67e8f9"/>
-            <path d="M84 116 h32" stroke="#67e8f9" stroke-width="6" stroke-linecap="round"/>`,
-    oops:  `<path d="M67 80 l18 18 M85 80 l-18 18 M115 80 l18 18 M133 80 l-18 18" stroke="#fca5a5" stroke-width="7" stroke-linecap="round"/>
-            <path d="M80 122 q20 -14 40 0" stroke="#fca5a5" stroke-width="6" fill="none" stroke-linecap="round"/>`,
-  }[mood];
-  const rightArm = mood === 'happy' ? 'M142 168 q30 -8 30 -44' : 'M142 168 q26 6 30 34';
-  return `<svg viewBox="0 0 200 250" width="230" height="288" aria-hidden="true">
-    <line x1="100" y1="22" x2="100" y2="44" stroke="#334155" stroke-width="6"/>
-    <circle cx="100" cy="18" r="12" fill="${light}" stroke="#334155" stroke-width="5"/>
-    <rect x="20" y="78" width="18" height="34" rx="8" fill="#94a3b8" stroke="#334155" stroke-width="5"/>
-    <rect x="162" y="78" width="18" height="34" rx="8" fill="#94a3b8" stroke="#334155" stroke-width="5"/>
-    <rect x="36" y="42" width="128" height="102" rx="28" fill="#cbd5e1" stroke="#334155" stroke-width="6"/>
-    <rect x="52" y="60" width="96" height="72" rx="16" fill="#0f172a"/>${face}
-    <path d="M58 168 q-26 6 -30 34" stroke="#334155" stroke-width="11" fill="none" stroke-linecap="round"/>
-    <path d="${rightArm}" stroke="#334155" stroke-width="11" fill="none" stroke-linecap="round"/>
-    <rect x="58" y="150" width="84" height="70" rx="18" fill="#cbd5e1" stroke="#334155" stroke-width="6"/>
-    <circle cx="100" cy="184" r="12" fill="${light}" stroke="#334155" stroke-width="4"/>
-    <rect x="66" y="220" width="26" height="20" rx="6" fill="#334155"/><rect x="108" y="220" width="26" height="20" rx="6" fill="#334155"/>
-  </svg>`;
-}
-
-const faceIcon = (m, size = 40) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">
-  <circle cx="20" cy="20" r="17" fill="#fff" stroke="${INK}" stroke-width="3"/>
-  <circle cx="14" cy="17" r="2.6" fill="${INK}"/><circle cx="26" cy="17" r="2.6" fill="${INK}"/>
-  ${m ? `<path d="M10 10 L17 13 M30 10 L23 13" stroke="${INK}" stroke-width="2.6" stroke-linecap="round"/>
-         <path d="M13 30 Q20 23 27 30" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
-      : `<path d="M12 24 Q20 32 28 24" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`}</svg>`;
-const mark = (ok, size = 34) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">${ok
-  ? '<path d="M7 21 L16 30 L34 8" fill="none" stroke="#3ef0a0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
-  : '<path d="M9 9 L31 31 M31 9 L9 31" stroke="#ff5d7a" stroke-width="6" stroke-linecap="round"/>'}</svg>`;
-const starSVG = (on, size = 44) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">
-  <path d="M20 3 L25 14.5 L37.5 15.5 L28 24 L31 36.5 L20 30 L9 36.5 L12 24 L2.5 15.5 L15 14.5 Z" stroke-width="3" stroke-linejoin="round"
-    ${on ? 'fill="#ffd24a" stroke="#fff"' : 'fill="none" stroke="rgba(56,225,255,.55)" stroke-dasharray="4 4"'}/></svg>`;
 const name = y => (y ? 'Grumpy' : 'Friendly');
 const chip = y => `<span class="chip ${y ? 'g' : 'f'}">${faceIcon(y, 24)}${name(y)}</span>`;
 
-// ---------- shell ----------
-const $ = id => document.getElementById(id);
-const say = text => { $('bubble').textContent = text; };
-const setRobo = mood => { $('robo').innerHTML = roboSVG(mood); };
-
-// The 2nd tap of a double tap would land on whatever button the new screen has there; swallow it.
-let shownAt = 0;
-function show(id) {
-  shownAt = performance.now();
-  document.querySelectorAll('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-  $('hud').style.visibility = id === 'start' || id === 'end' ? 'hidden' : 'visible';
-}
-addEventListener('click', e => { if (performance.now() - shownAt < 400) e.stopPropagation(); }, true);
-
-function fit() { $('stage').style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1366, innerHeight / 768)})`; }
-addEventListener('resize', fit);
-addEventListener('contextmenu', e => e.preventDefault());
-
-// Every pending timeout is tied to a "game generation"; reset() bumps it so old timers do nothing.
-let gen = 0, idleT = null, armed = false, G = {};
-const later = (fn, ms) => { const g = gen; setTimeout(() => { if (g === gen) fn(); }, ms); };
-function armIdle() { armed = true; clearTimeout(idleT); idleT = setTimeout(reset, 30000); }
-function disarmIdle() { armed = false; clearTimeout(idleT); }
-addEventListener('pointerdown', () => { if (armed) armIdle(); }, true);
+let G = {};
 
 const LESSONS = ['Teach Robo', 'Bad data', 'Pick better examples', 'Spot the wrong labels'];
-function hud(n) { $('hudNum').textContent = `LESSON 0${n} / 04`; $('hudTitle').textContent = LESSONS[n - 1]; drawStars(); }
-function drawStars(fresh) {
-  $('stars').innerHTML = [0, 1, 2, 3].map(i => `<span class="${i === fresh ? 'pop' : ''}">${starSVG(i < (G.stars || 0))}</span>`).join('');
-}
-function earnStar(n) { if ((G.stars || 0) < n) { G.stars = n; drawStars(n - 1); } }
+function lesson(n) { hud(`LESSON 0${n} / 04`, LESSONS[n - 1]); drawStars(G.stars || 0, 4); }
+function earnStar(n) { if ((G.stars || 0) < n) { G.stars = n; drawStars(n, 4, n - 1); } }
 
 function reset() {
   gen++; G = {}; disarmIdle();
@@ -486,7 +216,7 @@ function after(head, lesson, sub, next, btn = 'Next') {
 // ---------- lesson 1: teach ----------
 function startGame() {
   gen++; G = { r1: makeRound1(Math.random), labels: [], tries: 0, stars: 0 };
-  hud(1); show('teach'); setRobo('think'); say('Show me some monsters!');
+  lesson(1); show('teach'); setRobo('think'); say('Show me some monsters!');
   nextTeach();
 }
 
@@ -518,7 +248,7 @@ function round1Test() {
 const R2_SHOWN = [3, 4, 5, 0, 1, 2].map(i => ROUND2_TEST[i]); // right x3, then wrong x3
 
 function round2() {
-  hud(2); show('bad'); setRobo('happy'); say('Someone else taught me this time!');
+  lesson(2); show('bad'); setRobo('happy'); say('Someone else taught me this time!');
   $('badGrid').innerHTML = [...ROUND2_TRAIN].sort((a, b) => a[1] - b[1])
     .map(([x, y]) => `<div class="cell">${monsterSVG(x, 116)}${chip(y)}</div>`).join('');
   armIdle();
@@ -535,7 +265,7 @@ function round2Test() {
 // ---------- lesson 3: pick better examples ----------
 function round3() {
   G.picks = new Map(); G.sel = null; G.demo = false;
-  hud(3); show('fix'); setRobo('think'); say(G.tries ? 'Try different monsters this time!' : 'Which monsters will help me learn?');
+  lesson(3); show('fix'); setRobo('think'); say(G.tries ? 'Try different monsters this time!' : 'Which monsters will help me learn?');
   renderCards(); armIdle();
 }
 
@@ -581,7 +311,7 @@ function round3Test() {
 
 function showFix() {
   G.picks = new Map(ROUND3_GOOD.map(i => [i, truth(ROUND3_CARDS[i])])); G.sel = null; G.demo = true;
-  hud(3); show('fix'); renderCards(); disarmIdle();
+  lesson(3); show('fix'); renderCards(); disarmIdle();
   setRobo('happy'); say('These break the pattern: blue AND grumpy, orange AND friendly!');
   later(round3Test, 3500);
 }
@@ -590,7 +320,7 @@ function showFix() {
 function round4() {
   G.r4 = ROUND4_TRAIN.map(([x, y]) => [x, y]); G.fixed = new Set(); G.r4done = false;
   G.r4before = score(train(ROUND4_TRAIN), ROUND4_TEST);
-  hud(4); show('labels'); setRobo('oops'); say('I studied these, but I keep getting it wrong!');
+  lesson(4); show('labels'); setRobo('oops'); say('I studied these, but I keep getting it wrong!');
   $('r4before').textContent = `With these labels, Robo only scored ${G.r4before}/6.`;
   renderLabels(); armIdle();
 }
@@ -628,13 +358,10 @@ function round4Test() {
 function end() {
   show('end'); disarmIdle(); setRobo('happy'); say('Thanks for teaching me!');
   $('final').textContent = `Robo went from ${G.r4before}/6 to ${G.final}/6. You're a Certified AI Trainer!`;
-  later(reset, 15000);
+  later(goArcade, 15000);
 }
 
-document.querySelectorAll('[data-face]').forEach(b => b.insertAdjacentHTML('afterbegin', faceIcon(+b.dataset.face)));
-document.querySelectorAll('[data-tick]').forEach(s => { s.innerHTML = mark(true, 36); });
-$('sticker').innerHTML = starSVG(true, 120);
-fit(); reset();
+function init() { $('sticker').innerHTML = starSVG(true, 120); reset(); }
 </script>
 </body>
 </html>

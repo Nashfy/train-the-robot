@@ -1,5 +1,56 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
-<title>Train the Robot</title>
-<meta http-equiv="refresh" content="0; url=train-the-robot.html">
-<a href="train-the-robot.html">Play Train the Robot</a>
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Robo Academy</title>
+<link rel="stylesheet" href="academy.css">
+</head>
+<body>
+<div id="stage">
+  <section class="screen" id="menu" data-nohud>
+    <p class="kicker">ROBO ACADEMY // ARCADE</p>
+    <p class="title" style="font-size:76px">Pick a game!</p>
+    <p class="ticker" id="ticker"></p>
+    <div class="menu-grid" id="menuGrid"></div>
+    <p class="hint">Press F11 for fullscreen.</p>
+  </section>
+</div>
+<script src="academy.js"></script>
+<script id="logic">
+// The arcade's games, in menu order. ready = the page exists (check.js keeps this honest).
+const GAMES = [
+  { file: 'train-the-robot.html', name: 'Train the Robot', icon: 'robot', mins: 2, ready: true,
+    lesson: 'AI learns from examples, and bad data makes bad AI.' },
+  { file: 'real-or-ai.html', name: 'Real or AI?', icon: 'photo', mins: 1, ready: false,
+    lesson: 'AI pictures can look real. Look for clues and check where a picture came from.' },
+  { file: 'fact-or-fib.html', name: 'Fact or Robo-fib?', icon: 'fib', mins: 1, ready: false,
+    lesson: 'AI can sound sure and still be wrong. Check another source.' },
+  { file: 'be-the-chatbot.html', name: 'Be the Chatbot', icon: 'chat', mins: 2, ready: false,
+    lesson: 'Chatbots write by predicting the next likely word, one word at a time.' },
+  { file: 'share-or-shush.html', name: 'Share or Shush?', icon: 'shush', mins: 1, ready: false,
+    lesson: 'Never share passwords, addresses or private details with a chatbot.' },
+  { file: 'wheres-the-ai.html', name: "Where's the AI?", icon: 'search', mins: 1, ready: false,
+    lesson: 'AI is already inside lots of everyday things.' },
+  { file: 'feed-the-feed.html', name: 'Feed the Feed', icon: 'feed', mins: 2, ready: false,
+    lesson: 'Recommendation AI shows you more of what you click. Explore on purpose.' },
+];
+</script>
+<script>
+const TICKER = ['> 7 games. About 1 minute each.', '> Can a robot be unfair? Find out.', '> Can you spot an AI picture?',
+  '> AI learns from examples, just like you.', '> Become a Certified AI Trainer.'];
+function tick(k) { $('ticker').textContent = TICKER[k % TICKER.length]; later(() => tick(k + 1), 3500); }
+
+function init() {
+  setRobo('happy'); say("Hi! Pick any game. I'll be your study buddy!");
+  $('menuGrid').innerHTML = GAMES.map((g, i) => {
+    const body = `${iconSVG(g.icon, 56)}<span class="gname">${g.name}</span><span class="glesson">${g.lesson}</span>
+      <span class="gtime">${g.ready ? `ABOUT ${g.mins} MIN` : 'COMING SOON'}</span>`;
+    return g.ready ? `<a class="game-card${i === 0 ? ' featured' : ''}" href="${g.file}">${body}</a>`
+                   : `<div class="game-card soon">${body}</div>`;
+  }).join('');
+  show('menu'); tick(0);
+}
+</script>
+</body>
+</html>
