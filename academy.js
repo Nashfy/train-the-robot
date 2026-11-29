@@ -135,7 +135,7 @@ const SHELL = `<div id="side">
     </svg>
   </div>
 
-  <header id="hud"><div><p id="hudNum"></p><p id="hudTitle"></p></div><div id="stars"></div></header></header>`;
+  <header id="hud"><div><p id="hudNum"></p><p id="hudTitle"></p></div><div id="stars"></div></header>`;
 function mountShell() {
   $('stage').insertAdjacentHTML('afterbegin', SHELL);
   addEventListener('click', e => { if (performance.now() - shownAt < 400) e.stopPropagation(); }, true);
@@ -148,3 +148,33 @@ function mountShell() {
   if (typeof init === 'function') init();
 }
 addEventListener('DOMContentLoaded', mountShell);
+
+// ---------- two-button quiz (Fact or Fib, Share or Shush, Real or AI) ----------
+// Page needs: <section class="screen" id="play"> with #qBoard, #qReveal (.reveal) and #qChoices (.choice).
+// choices: [{ text, cls, icon, value }]; correct(item, value) -> bool; reveal(item, ok) -> html; finish(right).
+const two = n => String(n).padStart(2, '0');
+function quiz({ items, label, title, render, choices, correct, reveal, finish, onScore, prompt }) {
+  gen++;
+  let i = 0, right = 0;
+  const ask = () => {
+    hud(label(i), title);
+    $('qBoard').innerHTML = render(items[i]);
+    $('qReveal').innerHTML = '';
+    $('qChoices').innerHTML = choices.map((c, k) => `<button class="${c.cls}" data-k="${k}">${c.icon || ''}${c.text}</button>`).join('');
+    $('qChoices').querySelectorAll('button').forEach(b => { b.onclick = () => answer(+b.dataset.k); });
+    setRobo('think'); if (prompt) say(prompt(items[i])); armIdle();
+  };
+  const answer = k => {
+    $('qChoices').querySelectorAll('button').forEach(b => { b.disabled = true; }); // one answer per item
+    const it = items[i], ok = correct(it, choices[k].value);
+    right += ok; if (onScore) onScore(ok, right);
+    setRobo(ok ? 'happy' : 'oops');
+    $('qReveal').innerHTML = reveal(it, ok);
+    later(() => { // Next appears where the answer buttons were, after a beat, so a double tap can't skip it
+      const last = i + 1 === items.length;
+      $('qChoices').innerHTML = `<button class="go" id="qNext">${last ? 'See my score' : 'Next'}</button>`;
+      $('qNext').onclick = () => { i++; last ? finish(right) : ask(); };
+    }, 450);
+  };
+  show('play'); ask();
+}

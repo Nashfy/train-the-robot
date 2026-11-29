@@ -87,4 +87,17 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   assert.equal(L.score(L.train(lab(L.ROUND4_TRAIN.map(([x]) => x))), L.ROUND4_TEST), 6);
 }
 
+// --- fact-or-fib.html ---
+{
+  const F = logic('fact-or-fib.html', ['FACTS', 'pickRound']);
+  assert(F.FACTS.length >= 16);
+  assert.equal(F.FACTS.filter(f => f.fact).length, F.FACTS.length / 2);
+  F.FACTS.forEach(f => assert(f.conf >= 85 && f.conf <= 99 && f.q && f.a && f.why, f.q));
+  assert.equal(new Set(F.FACTS.map(f => f.q)).size, F.FACTS.length, 'duplicate question');
+  for (let i = 0; i < 100; i++) {
+    const r = F.pickRound(rand);
+    assert.equal(r.length, 8); assert.equal(r.filter(f => f.fact).length, 4); assert.equal(new Set(r).size, 8);
+  }
+}
+
 console.log('all checks passed');

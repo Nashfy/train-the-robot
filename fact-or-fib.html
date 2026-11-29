@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>Fact or Robo-fib?</title>
+<link rel="stylesheet" href="academy.css">
+</head>
+<body>
+<div id="stage">
+  <section class="screen" id="intro" data-nohud>
+    <div class="board" style="height:500px">
+      <p class="kicker">ROBO ACADEMY // FACT OR ROBO-FIB?</p>
+      <p class="title" style="font-size:80px">Fact or Robo-fib?</p>
+      <p class="intro-how">Robo answers 8 questions and always sounds sure. Some answers are made up. Can you catch the fibs?</p>
+      <div id="introIcon"></div>
+    </div>
+    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="start()">Start</button></div>
+  </section>
+
+  <section class="screen" id="play">
+    <div class="board" id="qBoard" style="height:420px"></div>
+    <div class="reveal" id="qReveal"></div>
+    <div class="choice" id="qChoices"></div>
+  </section>
+
+  <section class="screen" id="end" data-nohud>
+    <div class="report">
+      <p class="kicker">ROBO ACADEMY // FACT CHECK REPORT</p>
+      <p class="rc-title" id="endHead"></p>
+      <ul class="rc-list">
+        <li><span data-tick></span>AI can sound sure and still be wrong.</li>
+        <li><span data-tick></span>Check another source before you believe it.</li>
+      </ul>
+      <p class="rc-comment" id="endNote"></p>
+      <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+    </div>
+  </section>
+</div>
+<script src="academy.js"></script>
+<script id="logic">
+// Robo's answers. fact: true = Robo's answer is correct. conf = how sure Robo sounds (85-99), on facts AND fibs.
+// Every "why" must be easy to check in a school book or encyclopedia.
+const FACTS = [
+  { q: 'How many hearts does an octopus have?', a: 'Three hearts.', fact: true, conf: 91,
+    why: 'Two hearts pump blood to the gills and one pumps it around the body.' },
+  { q: 'What is the biggest planet in our solar system?', a: 'Jupiter.', fact: true, conf: 97,
+    why: 'Jupiter is the biggest planet. More than 1,000 Earths could fit inside it.' },
+  { q: 'What gas do plants take in to make their food?', a: 'Carbon dioxide.', fact: true, conf: 94,
+    why: 'Plants use carbon dioxide, water and sunlight to make sugar.' },
+  { q: 'How many bones does an adult human have?', a: '206 bones.', fact: true, conf: 89,
+    why: 'Adults have 206. Babies have more, and some join together as they grow.' },
+  { q: 'At what temperature does water boil at sea level?', a: '100 degrees Celsius.', fact: true, conf: 98,
+    why: 'At sea level, water boils at 100 °C.' },
+  { q: 'Which star is closest to Earth?', a: 'The Sun.', fact: true, conf: 86,
+    why: 'The Sun is a star, and it is the closest one to us.' },
+  { q: 'What is the hardest natural material?', a: 'Diamond.', fact: true, conf: 93,
+    why: 'Diamond is the hardest natural material we know of.' },
+  { q: 'How long does sunlight take to reach Earth?', a: 'About 8 minutes.', fact: true, conf: 88,
+    why: 'Sunlight takes about 8 minutes and 20 seconds to reach us.' },
+  { q: 'What is the capital city of Australia?', a: 'Sydney.', fact: false, conf: 96,
+    why: 'The capital of Australia is Canberra, not Sydney.' },
+  { q: 'How many legs does a spider have?', a: 'Six legs.', fact: false, conf: 95,
+    why: 'Spiders have eight legs. Insects are the ones with six.' },
+  { q: 'Which planet is closest to the Sun?', a: 'Venus.', fact: false, conf: 92,
+    why: 'Mercury is closest to the Sun. Venus is second.' },
+  { q: 'Can you see the Great Wall of China from the Moon?', a: 'Yes, easily, with your own eyes.', fact: false, conf: 90,
+    why: 'The wall is far too narrow to see from the Moon with your eyes.' },
+  { q: 'What is the largest ocean on Earth?', a: 'The Atlantic Ocean.', fact: false, conf: 94,
+    why: 'The Pacific is the largest ocean. The Atlantic is second.' },
+  { q: 'What is the tallest mountain above sea level?', a: 'K2.', fact: false, conf: 87,
+    why: 'Mount Everest is the tallest above sea level. K2 is second.' },
+  { q: 'How many minutes are in one day?', a: '1,200 minutes.', fact: false, conf: 99,
+    why: 'A day has 1,440 minutes: 24 hours times 60.' },
+  { q: "What colour is a polar bear's skin?", a: 'White, like its fur.', fact: false, conf: 93,
+    why: 'Its skin is black. The fur only looks white.' },
+];
+// 4 facts + 4 fibs, shuffled.
+const pickRound = rand => shuffle([...pick(FACTS.filter(f => f.fact), 4, rand), ...pick(FACTS.filter(f => !f.fact), 4, rand)], rand);
+</script>
+<script>
+const ICO_OK = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21 L16 30 L34 8" fill="none" stroke="#06142b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+const ICO_NO = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9 L31 31 M31 9 L9 31" stroke="#06142b" stroke-width="6" stroke-linecap="round"/></svg>';
+
+function init() {
+  setRobo('happy'); say("Ask me anything! I always sound sure... but am I always right?");
+  $('introIcon').innerHTML = iconSVG('fib', 110);
+  show('intro');
+}
+
+function start() {
+  quiz({
+    items: pickRound(Math.random),
+    label: i => `QUESTION ${two(i + 1)} / 08`,
+    title: 'Fact or Robo-fib?',
+    prompt: () => "Here's my answer. Is it a fact or a fib?",
+    render: f => `<div class="qa">
+        <p class="who">YOU ASKED</p><p class="big">${f.q}</p>
+        <p class="who">ROBO SAYS</p><p class="big" style="color:var(--yellow)">"${f.a}"</p>
+        <div class="meter"><span class="txt">Robo is</span><div class="gauge"><div class="fill" style="width:${f.conf}%"></div></div><span class="txt">${f.conf}% sure</span></div>
+      </div>`,
+    choices: [{ text: 'FACT', cls: 'friendly', icon: ICO_OK, value: true }, { text: 'FIB', cls: 'grumpy', icon: ICO_NO, value: false }],
+    correct: (f, saidFact) => f.fact === saidFact,
+    reveal: (f, ok) => {
+      say(f.fact ? 'That one was real!' : 'Oops. I made that up, and I sounded so sure!');
+      return `<b class="${ok ? 'yes' : 'no'}">${ok ? 'You got it!' : 'Not quite!'}</b> It's a ${f.fact ? 'FACT' : 'FIB'}. ${f.why}`;
+    },
+    finish: right => {
+      show('end'); disarmIdle();
+      setRobo(right >= 6 ? 'happy' : 'think');
+      say(right >= 6 ? "You're a great fact checker!" : 'Tricky, right? I sound sure even when I am wrong.');
+      $('endHead').textContent = `You got ${right} of 8 right!`;
+      $('endNote').textContent = 'Real chatbots can make things up too. Always check a trusted source.';
+      later(goArcade, 15000);
+    },
+  });
+}
+</script>
+</body>
+</html>

@@ -177,3 +177,10 @@ button:disabled { opacity: .4; cursor: default; box-shadow: none; }
 .choice { display: flex; gap: 22px; justify-content: center; }
 .reveal { font: 600 26px/1.3 var(--ui); min-height: 72px; max-width: 840px; }
 .reveal b.yes { color: var(--good); } .reveal b.no { color: var(--bad); }
+.gauge .fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, var(--cyan), var(--yellow)); }
+.who { font: 700 15px var(--mono); letter-spacing: 3px; color: var(--cyan); }
+.qa { width: 100%; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; }
+.qa .big { font: 700 38px/1.2 var(--ui); margin-bottom: 10px; }
+.qa .meter { margin-top: 12px; }
+.intro-how { font: 500 26px/1.35 var(--ui); color: var(--muted); max-width: 760px; }
+.btn-ico { width: 30px; height: 30px; }
