@@ -112,4 +112,16 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   }
 }
 
+// --- wheres-the-ai.html ---
+{
+  const W = logic('wheres-the-ai.html', ['THINGS', 'grade']);
+  assert.equal(W.THINGS.length, 12);
+  assert.equal(W.THINGS.filter(t => t.ai).length, 6);
+  W.THINGS.forEach(t => assert(t.name && t.why && t.icon, t.name));
+  const aiSet = new Set(W.THINGS.map((t, i) => (t.ai ? i : -1)).filter(i => i >= 0));
+  assert.equal(W.grade(aiSet), 12);
+  assert.equal(W.grade(new Set()), 6);
+  assert.equal(W.grade(new Set(W.THINGS.map((t, i) => i))), 6);
+}
+
 console.log('all checks passed');
