@@ -70,12 +70,20 @@ const READY = A.GAMES.filter(g => g.ready).map(g => g.file);
 // --- translated pages: STR in both languages, and every key the page asks for exists ---
 {
   const SH = vm.runInNewContext(PURE + '\n;SHARED');
-  for (const f of ['index.html', ...READY].filter(f => /const STR = /.test(read(f)))) {
+  for (const f of ['index.html', ...READY]) {
+    assert(/const STR = /.test(read(f)), `${f}: needs an STR dictionary (BM + EN)`);
     const S = logic(f, ['STR']).STR, src = read(f);
     langParity(S, `${f} STR`);
     const keys = [...src.matchAll(/data-t="(\w+)"/g), ...src.matchAll(/\bt\(\s*'(\w+)'\s*[,)]/g)].map(m => m[1]);
     keys.forEach(k => assert(k in S.en || k in SH.en, `${f}: missing STR key "${k}"`));
   }
+  // every game saves 0-100 points under its own id and shows them on the end screen
+  const ids = READY.map(f => {
+    const s = read(f), m = s.match(/showPoints\('(\w+)'/);
+    assert(m && s.includes('id="endPoints"'), `${f}: needs showPoints + #endPoints`);
+    return m[1];
+  });
+  assert.equal(new Set(ids).size, READY.length, 'each game needs its own points id');
 }
 
 // --- every page: scripts parse, nothing external, no emoji ---
@@ -174,7 +182,7 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   const W = logic('wheres-the-ai.html', ['THINGS', 'grade']);
   assert.equal(W.THINGS.length, 12);
   assert.equal(W.THINGS.filter(t => t.ai).length, 6);
-  W.THINGS.forEach(t => assert(t.name && t.why && t.icon, t.name));
+  W.THINGS.forEach(t => { assert(t.icon, t.name.en); bothLang(t.name, `thing ${t.name.en}`); bothLang(t.why, `thing ${t.name.en} why`); });
   const aiSet = new Set(W.THINGS.map((t, i) => (t.ai ? i : -1)).filter(i => i >= 0));
   assert.equal(W.grade(aiSet), 12);
   assert.equal(W.grade(new Set()), 6);
@@ -183,25 +191,29 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
 
 // --- be-the-chatbot.html ---
 {
-  const C = logic('be-the-chatbot.html', ['SENTENCES', 'ROBO_STEPS', 'chatbotScore']);
+  const C = logic('be-the-chatbot.html', ['CHAT', 'chatbotScore']);
   const okStep = (ws, where) => {
     assert.equal(ws.reduce((a, w) => a + w.p, 0), 100, `${where}: odds must add to 100`);
     const top = Math.max(...ws.map(w => w.p));
     assert.equal(ws.filter(w => w.p === top).length, 1, `${where}: top word must be unique`);
+    assert.equal(new Set(ws.map(w => w.w)).size, ws.length, `${where}: words must differ`);
   };
-  assert.equal(C.SENTENCES.length, 5);
-  C.SENTENCES.forEach(s => { assert(s.text.includes('___'), s.text); assert.equal(s.words.length, 4); okStep(s.words, s.text); });
-  assert(C.ROBO_STEPS.length >= 4);
-  C.ROBO_STEPS.forEach((ws, k) => okStep(ws, `robo step ${k}`));
-  assert.equal(C.chatbotScore(C.SENTENCES.map(s => Math.max(...s.words.map(w => w.p)))), 100);
-  assert(C.chatbotScore(C.SENTENCES.map(s => Math.min(...s.words.map(w => w.p)))) < 30);
+  assert.deepEqual(Object.keys(C.CHAT).sort(), ['en', 'ms']);
+  for (const [lang, B] of Object.entries(C.CHAT)) {
+    assert.equal(B.sentences.length, 5);
+    B.sentences.forEach(s => { assert(s.text.includes('___'), s.text); assert.equal(s.words.length, 4); okStep(s.words, s.text); });
+    assert(B.start && B.steps.length >= 4, `${lang} demo`);
+    B.steps.forEach((ws, k) => okStep(ws, `${lang} robo step ${k}`));
+    assert.equal(C.chatbotScore(B.sentences.map(s => Math.max(...s.words.map(w => w.p))), B.sentences), 100);
+    assert(C.chatbotScore(B.sentences.map(s => Math.min(...s.words.map(w => w.p))), B.sentences) < 30);
+  }
 }
 
 // --- feed-the-feed.html ---
 {
-  const D = logic('feed-the-feed.html', ['TOPICS', 'POSTS', 'newFeed', 'like', 'skip', 'mix', 'nextTopic', 'breakBubble', 'BUBBLE']);
+  const D = logic('feed-the-feed.html', ['TOPICS', 'TOPIC_NAMES', 'POSTS', 'newFeed', 'like', 'skip', 'mix', 'nextTopic', 'breakBubble', 'BUBBLE']);
   assert.deepEqual([...D.TOPICS], ['sports', 'cats', 'cooking', 'space', 'music', 'games']);
-  D.TOPICS.forEach(t => assert(D.POSTS[t].length >= 3, t));
+  D.TOPICS.forEach(t => { assert(D.POSTS[t].length >= 3, t); bothLang(D.TOPIC_NAMES[t], `topic ${t}`); D.POSTS[t].forEach(p => bothLang(p, `post ${p.en}`)); });
   assert.equal(D.BUBBLE, 0.6);
   const f = D.newFeed(); for (let i = 0; i < 5; i++) D.like(f, 1);
   assert(D.mix(f)[1] >= 0.6, 'five likes should make a bubble');
@@ -212,7 +224,7 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   const g = D.newFeed(); for (let t = 0; t < 6; t++) for (let k = 0; k < 9; k++) D.skip(g, t);
   assert(D.mix(g).every(Number.isFinite));
   for (let i = 0; i < 50; i++) { const t = D.nextTopic(g, rand); assert(t >= 0 && t < 6); }
-  assert(!Object.values(D.POSTS).flat().some(t => /cucumber/i.test(t)), 'no posts about pranks that scare animals');
+  assert(!Object.values(D.POSTS).flat().some(t => /cucumber|timun/i.test(t.en + t.ms)), 'no posts about pranks that scare animals');
 }
 
 // --- real-or-ai.html ---

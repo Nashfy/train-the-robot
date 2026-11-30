@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Be the Chatbot</title>
+<title data-t="title">Be the Chatbot</title>
 <link rel="stylesheet" href="academy.css">
 <style>
 .sentence { font: 700 46px/1.25 var(--ui); text-align: left; width: 100%; }
@@ -22,20 +22,20 @@
 <div id="stage">
   <section class="screen" id="intro" data-nohud>
     <div class="board" style="height:500px">
-      <p class="kicker">ROBO ACADEMY // BE THE CHATBOT</p>
-      <p class="title" style="font-size:84px">Be the Chatbot</p>
-      <p class="intro-how">Chatbots write one word at a time, by guessing the most likely next word. Can you think like one?</p>
+      <p class="kicker" data-t="kicker"></p>
+      <p class="title" style="font-size:84px" data-t="title"></p>
+      <p class="intro-how" data-t="how"></p>
       <div id="introIcon"></div>
     </div>
-    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="start()">Start</button></div>
+    <div class="row"><button onclick="goArcade()" data-t="arcade"></button><button class="go huge" onclick="start()" data-t="start"></button></div>
   </section>
 
   <section class="screen" id="play">
     <div class="board" style="height:430px">
-      <p class="who" style="align-self:flex-start">FINISH THE SENTENCE</p>
+      <p class="who" style="align-self:flex-start" data-t="finishSentence"></p>
       <p class="sentence" id="sentence"></p>
       <div class="odds" id="odds"></div>
-      <p class="example">EXAMPLE ODDS, MADE UP FOR THIS GAME</p>
+      <p class="example" data-t="example"></p>
     </div>
     <div class="reveal" id="qReveal"></div>
     <div class="choice" id="qChoices"></div>
@@ -43,93 +43,154 @@
 
   <section class="screen" id="demo">
     <div class="board" style="height:520px">
-      <p class="who" style="align-self:flex-start">NOW WATCH ROBO WRITE, ONE WORD AT A TIME</p>
+      <p class="who" style="align-self:flex-start" data-t="watchRobo"></p>
       <p class="sentence" id="demoText"></p>
       <div class="odds" id="demoOdds"></div>
-      <p class="example">EXAMPLE ODDS, MADE UP FOR THIS GAME</p>
+      <p class="example" data-t="example"></p>
     </div>
   </section>
 
   <section class="screen" id="end" data-nohud>
     <div class="report">
-      <p class="kicker">ROBO ACADEMY // CHATBOT REPORT</p>
+      <p class="kicker" data-t="reportKicker"></p>
       <p class="rc-title" id="endHead"></p>
       <ul class="rc-list">
-        <li><span data-tick></span>Chatbots write by predicting the next likely word.</li>
-        <li><span data-tick></span>They pick likely words, not true ones, so they can sound right and be wrong.</li>
+        <li><span data-tick></span><span data-t="lesson1"></span></li>
+        <li><span data-tick></span><span data-t="lesson2"></span></li>
       </ul>
-      <p class="rc-comment">The odds in this game are examples, made up to show the idea.</p>
-      <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+      <p class="rc-comment" data-t="endNote"></p>
+      <p class="rc-comment" id="endPoints"></p>
+      <div class="row"><button class="go" onclick="start()" data-t="playAgain"></button><button onclick="goArcade()" data-t="backToArcade"></button></div>
     </div>
   </section>
 </div>
 <script src="academy.js"></script>
 <script id="logic">
 // Example odds, made up for this game (they don't come from a real AI). Each set adds up to 100, with one clear favourite.
-const SENTENCES = [
-  { text: 'The cat sat on the ___', words: [{ w: 'mat', p: 46 }, { w: 'sofa', p: 28 }, { w: 'roof', p: 18 }, { w: 'banana', p: 8 }] },
-  { text: 'I brush my teeth every ___', words: [{ w: 'morning', p: 52 }, { w: 'night', p: 30 }, { w: 'day', p: 14 }, { w: 'Tuesday', p: 4 }] },
-  { text: 'Bread and ___', words: [{ w: 'butter', p: 55 }, { w: 'jam', p: 30 }, { w: 'eggs', p: 11 }, { w: 'socks', p: 4 }] },
-  { text: 'The sun rises in the ___', words: [{ w: 'east', p: 61 }, { w: 'morning', p: 29 }, { w: 'sky', p: 8 }, { w: 'fridge', p: 2 }] },
-  { text: 'Once upon a ___', words: [{ w: 'time', p: 88 }, { w: 'day', p: 6 }, { w: 'hill', p: 4 }, { w: 'sandwich', p: 2 }] },
-];
-// Robo's demo: starts "Today the robot", then always takes the top word.
-const ROBO_START = 'Today the robot';
-const ROBO_STEPS = [
-  [{ w: 'learned', p: 44 }, { w: 'danced', p: 25 }, { w: 'ate', p: 21 }, { w: 'slept', p: 10 }],
-  [{ w: 'to', p: 70 }, { w: 'a', p: 15 }, { w: 'how', p: 10 }, { w: 'the', p: 5 }],
-  [{ w: 'paint', p: 38 }, { w: 'sing', p: 33 }, { w: 'fly', p: 19 }, { w: 'sneeze', p: 10 }],
-  [{ w: 'beautiful', p: 40 }, { w: 'a', p: 30 }, { w: 'colourful', p: 22 }, { w: 'invisible', p: 8 }],
-  [{ w: 'pictures', p: 52 }, { w: 'flowers', p: 26 }, { w: 'robots', p: 14 }, { w: 'socks', p: 8 }],
-  [{ w: '.', p: 81 }, { w: 'today', p: 11 }, { w: 'again', p: 6 }, { w: 'slowly', p: 2 }],
-];
+// Each language has its own sentences, because the likely next word is different in English and BM.
+const CHAT = {
+  en: {
+    sentences: [
+      { text: 'The cat sat on the ___', words: [{ w: 'mat', p: 46 }, { w: 'sofa', p: 28 }, { w: 'roof', p: 18 }, { w: 'banana', p: 8 }] },
+      { text: 'I brush my teeth every ___', words: [{ w: 'morning', p: 52 }, { w: 'night', p: 30 }, { w: 'day', p: 14 }, { w: 'Tuesday', p: 4 }] },
+      { text: 'Bread and ___', words: [{ w: 'butter', p: 55 }, { w: 'jam', p: 30 }, { w: 'eggs', p: 11 }, { w: 'socks', p: 4 }] },
+      { text: 'The sun rises in the ___', words: [{ w: 'east', p: 61 }, { w: 'morning', p: 29 }, { w: 'sky', p: 8 }, { w: 'fridge', p: 2 }] },
+      { text: 'Once upon a ___', words: [{ w: 'time', p: 88 }, { w: 'day', p: 6 }, { w: 'hill', p: 4 }, { w: 'sandwich', p: 2 }] },
+    ],
+    // Robo's demo: starts with this, then always takes the top word.
+    start: 'Today the robot',
+    steps: [
+      [{ w: 'learned', p: 44 }, { w: 'danced', p: 25 }, { w: 'ate', p: 21 }, { w: 'slept', p: 10 }],
+      [{ w: 'to', p: 70 }, { w: 'a', p: 15 }, { w: 'how', p: 10 }, { w: 'the', p: 5 }],
+      [{ w: 'paint', p: 38 }, { w: 'sing', p: 33 }, { w: 'fly', p: 19 }, { w: 'sneeze', p: 10 }],
+      [{ w: 'beautiful', p: 40 }, { w: 'a', p: 30 }, { w: 'colourful', p: 22 }, { w: 'invisible', p: 8 }],
+      [{ w: 'pictures', p: 52 }, { w: 'flowers', p: 26 }, { w: 'robots', p: 14 }, { w: 'socks', p: 8 }],
+      [{ w: '.', p: 81 }, { w: 'today', p: 11 }, { w: 'again', p: 6 }, { w: 'slowly', p: 2 }],
+    ],
+  },
+  ms: {
+    sentences: [
+      { text: 'Kucing itu duduk di atas ___', words: [{ w: 'tikar', p: 46 }, { w: 'sofa', p: 28 }, { w: 'bumbung', p: 18 }, { w: 'pisang', p: 8 }] },
+      { text: 'Saya gosok gigi setiap ___', words: [{ w: 'pagi', p: 52 }, { w: 'malam', p: 30 }, { w: 'hari', p: 14 }, { w: 'Selasa', p: 4 }] },
+      { text: 'Roti bakar dengan ___', words: [{ w: 'kaya', p: 55 }, { w: 'mentega', p: 30 }, { w: 'telur', p: 11 }, { w: 'stoking', p: 4 }] },
+      { text: 'Matahari terbit di sebelah ___', words: [{ w: 'timur', p: 64 }, { w: 'sana', p: 22 }, { w: 'kiri', p: 11 }, { w: 'dapur', p: 3 }] },
+      { text: 'Pada zaman dahulu ___', words: [{ w: 'kala', p: 88 }, { w: 'ada', p: 6 }, { w: 'kita', p: 4 }, { w: 'sandwic', p: 2 }] },
+    ],
+    start: 'Hari ini robot itu',
+    steps: [
+      [{ w: 'belajar', p: 44 }, { w: 'menari', p: 25 }, { w: 'makan', p: 21 }, { w: 'tidur', p: 10 }],
+      [{ w: 'melukis', p: 38 }, { w: 'menyanyi', p: 33 }, { w: 'terbang', p: 19 }, { w: 'bersin', p: 10 }],
+      [{ w: 'gambar', p: 40 }, { w: 'bunga', p: 30 }, { w: 'robot', p: 20 }, { w: 'stoking', p: 10 }],
+      [{ w: 'yang', p: 52 }, { w: 'di', p: 26 }, { w: 'dengan', p: 14 }, { w: 'semalam', p: 8 }],
+      [{ w: 'cantik', p: 50 }, { w: 'ceria', p: 28 }, { w: 'besar', p: 14 }, { w: 'ghaib', p: 8 }],
+      [{ w: '.', p: 81 }, { w: 'sekali', p: 11 }, { w: 'lagi', p: 6 }, { w: 'perlahan', p: 2 }],
+    ],
+  },
+};
 const topWord = ws => ws.reduce((a, b) => (b.p > a.p ? b : a));
 // Score = how close the player's picks are to always taking the favourite word, in %.
-const chatbotScore = chosenP => Math.round(chosenP.reduce((a, b) => a + b, 0) /
-  SENTENCES.reduce((a, s) => a + topWord(s.words).p, 0) * 100);
+const chatbotScore = (chosenP, sentences) => Math.round(chosenP.reduce((a, b) => a + b, 0) /
+  sentences.reduce((a, s) => a + topWord(s.words).p, 0) * 100);
+
+const STR = {
+  en: {
+    title: 'Be the Chatbot', kicker: 'ROBO ACADEMY // BE THE CHATBOT',
+    how: 'Chatbots write one word at a time, by guessing the most likely next word. Can you think like one?',
+    hi: 'I write by guessing the next word. Want to try?',
+    finishSentence: 'FINISH THE SENTENCE', example: 'EXAMPLE ODDS, MADE UP FOR THIS GAME', watchRobo: 'NOW WATCH ROBO WRITE, ONE WORD AT A TIME',
+    sentenceNum: 'SENTENCE {n} / 05', whichWord: 'Which word would a chatbot pick next?', fullStop: '(full stop)',
+    exactly: "That's exactly what a chatbot would pick!", wouldPick: 'A chatbot would most likely pick "{w}".',
+    mostLikely: 'Most likely word!', usuallyFav: 'Chatbots usually pick the favourite.',
+    notFav: 'Not the favourite.', highest: '"{w}" has the highest odds: {p}%.', watchBtn: 'Watch Robo write',
+    roboWrites: 'ROBO WRITES', watchMe: 'Watch me pick the most likely word each time!', see: 'See? One likely word at a time.',
+    likeBot: 'You think just like a chatbot!', creative: 'You picked some surprising words. Humans are creative!',
+    score: 'You think like a chatbot: {n}%',
+    reportKicker: 'ROBO ACADEMY // CHATBOT REPORT',
+    lesson1: 'Chatbots write by predicting the next likely word.',
+    lesson2: 'They pick likely words, not true ones, so they can sound right and be wrong.',
+    endNote: 'The odds in this game are examples, made up to show the idea.',
+  },
+  ms: {
+    title: 'Jadi Chatbot', kicker: 'AKADEMI ROBO // JADI CHATBOT',
+    how: 'Chatbot menulis satu perkataan demi satu, dengan meneka perkataan seterusnya yang paling mungkin. Bolehkah anda berfikir sepertinya?',
+    hi: 'Saya menulis dengan meneka perkataan seterusnya. Nak cuba?',
+    finishSentence: 'LENGKAPKAN AYAT', example: 'PELUANG CONTOH, DIREKA UNTUK PERMAINAN INI', watchRobo: 'KINI LIHAT ROBO MENULIS, SATU PERKATAAN DEMI SATU',
+    sentenceNum: 'AYAT {n} / 05', whichWord: 'Perkataan mana yang chatbot akan pilih seterusnya?', fullStop: '(titik)',
+    exactly: 'Itulah yang chatbot akan pilih!', wouldPick: 'Chatbot paling mungkin memilih "{w}".',
+    mostLikely: 'Perkataan paling mungkin!', usuallyFav: 'Chatbot biasanya memilih pilihan utama.',
+    notFav: 'Bukan pilihan utama.', highest: '"{w}" mempunyai peluang tertinggi: {p}%.', watchBtn: 'Lihat Robo menulis',
+    roboWrites: 'ROBO MENULIS', watchMe: 'Lihat saya pilih perkataan paling mungkin setiap kali!', see: 'Nampak? Satu perkataan yang mungkin pada satu masa.',
+    likeBot: 'Anda berfikir sama seperti chatbot!', creative: 'Anda pilih beberapa perkataan yang mengejutkan. Manusia memang kreatif!',
+    score: 'Anda berfikir seperti chatbot: {n}%',
+    reportKicker: 'AKADEMI ROBO // LAPORAN CHATBOT',
+    lesson1: 'Chatbot menulis dengan meramal perkataan seterusnya yang paling mungkin.',
+    lesson2: 'Ia memilih perkataan yang mungkin, bukan yang benar, jadi ia boleh kedengaran betul tetapi salah.',
+    endNote: 'Peluang dalam permainan ini hanyalah contoh, direka untuk menunjukkan idea.',
+  },
+};
 </script>
 <script>
 let G = {};
 const oddsHTML = (ws, mine) => ws.map(w => `<div class="odd${w === mine ? ' mine' : ''}${w === topWord(ws) ? ' top' : ''}">
-  <span>${w.w === '.' ? '(full stop)' : w.w}</span><span class="track"><span class="bar" style="display:block" data-p="${w.p}"></span></span><span>${w.p}%</span></div>`).join('');
+  <span>${w.w === '.' ? t('fullStop') : w.w}</span><span class="track"><span class="bar" style="display:block" data-p="${w.p}"></span></span><span>${w.p}%</span></div>`).join('');
 const growBars = box => later(() => box.querySelectorAll('.bar').forEach(b => { b.style.width = b.dataset.p + '%'; }), 40);
 
 function init() {
-  setRobo('happy'); say('I write by guessing the next word. Want to try?');
+  setRobo('happy'); say(t('hi'));
   $('introIcon').innerHTML = iconSVG('chat', 110);
   show('intro'); armIdle();
 }
 
 function start() {
-  gen++; G = { i: 0, picked: [] };
+  gen++; G = { i: 0, picked: [], c: CHAT[LANG] };
   show('play'); ask();
 }
 
 function ask() {
-  const s = SENTENCES[G.i];
+  const s = G.c.sentences[G.i];
   guardTaps();
-  hud(`SENTENCE ${two(G.i + 1)} / 05`, 'Be the Chatbot');
+  hud(t('sentenceNum', { n: two(G.i + 1) }), t('title'));
   $('sentence').innerHTML = s.text.replace('___', '<span class="blank">&nbsp;</span>');
   $('odds').innerHTML = ''; $('qReveal').innerHTML = '';
   $('qChoices').innerHTML = shuffle(s.words).map(w => `<button data-w="${w.w}">${w.w}</button>`).join('');
   $('qChoices').querySelectorAll('button').forEach(b => { b.onclick = () => choose(b.dataset.w); });
-  setRobo('think'); say('Which word would a chatbot pick next?'); armIdle();
+  setRobo('think'); say(t('whichWord')); armIdle();
 }
 
 function choose(word) {
   $('qChoices').querySelectorAll('button').forEach(b => { b.disabled = true; }); // one pick per sentence
-  const s = SENTENCES[G.i], mine = s.words.find(w => w.w === word), top = topWord(s.words);
+  const s = G.c.sentences[G.i], mine = s.words.find(w => w.w === word), top = topWord(s.words);
   G.picked.push(mine.p);
   $('sentence').querySelector('.blank').textContent = word;
   $('odds').innerHTML = oddsHTML(s.words, mine); growBars($('odds'));
   const best = mine === top;
   setRobo(best ? 'happy' : 'think');
-  say(best ? "That's exactly what a chatbot would pick!" : `A chatbot would most likely pick "${top.w}".`);
-  $('qReveal').innerHTML = best ? '<b class="yes">Most likely word!</b> Chatbots usually pick the favourite.'
-    : `<b class="no">Not the favourite.</b> "${top.w}" has the highest odds: ${top.p}%.`;
+  say(best ? t('exactly') : t('wouldPick', { w: top.w }));
+  $('qReveal').innerHTML = best ? `<b class="yes">${t('mostLikely')}</b> ${t('usuallyFav')}`
+    : `<b class="no">${t('notFav')}</b> ${t('highest', { w: top.w, p: top.p })}`;
   later(() => {
-    const last = G.i + 1 === SENTENCES.length;
-    $('qChoices').innerHTML = `<button class="go" id="qNext">${last ? 'Watch Robo write' : 'Next'}</button>`;
+    const last = G.i + 1 === G.c.sentences.length;
+    $('qChoices').innerHTML = `<button class="go" id="qNext">${t(last ? 'watchBtn' : 'next')}</button>`;
     $('qNext').onclick = () => { G.i++; last ? demo() : ask(); };
   }, 600);
   armIdle();
@@ -137,17 +198,18 @@ function choose(word) {
 
 // Robo writes a sentence alone, always taking the top word.
 function demo() {
-  disarmIdle(); hud('ROBO WRITES', 'Be the Chatbot'); show('demo');
-  setRobo('think'); say('Watch me pick the most likely word each time!');
-  let text = ROBO_START;
+  disarmIdle(); hud(t('roboWrites'), t('title')); show('demo');
+  setRobo('think'); say(t('watchMe'));
+  const steps = G.c.steps;
+  let text = G.c.start;
   $('demoText').textContent = text + ' ...'; $('demoOdds').innerHTML = '';
   const step = k => {
-    if (k === ROBO_STEPS.length) { setRobo('happy'); say('See? One likely word at a time.'); return later(end, 2200); }
-    const ws = ROBO_STEPS[k], top = topWord(ws);
+    if (k === steps.length) { setRobo('happy'); say(t('see')); return later(end, 2200); }
+    const ws = steps[k], top = topWord(ws);
     $('demoOdds').innerHTML = oddsHTML(ws, null); growBars($('demoOdds'));
     later(() => {
       text += top.w === '.' ? '.' : ' ' + top.w;
-      $('demoText').textContent = text + (k + 1 < ROBO_STEPS.length ? ' ...' : '');
+      $('demoText').textContent = text + (k + 1 < steps.length ? ' ...' : '');
       later(() => step(k + 1), 700);
     }, 1100);
   };
@@ -156,9 +218,10 @@ function demo() {
 
 function end() {
   show('end'); setRobo('happy');
-  const pct = chatbotScore(G.picked);
-  say(pct >= 80 ? 'You think just like a chatbot!' : 'You picked some surprising words. Humans are creative!');
-  $('endHead').textContent = `You think like a chatbot: ${pct}%`;
+  const score = chatbotScore(G.picked, G.c.sentences);
+  say(t(score >= 80 ? 'likeBot' : 'creative'));
+  $('endHead').textContent = t('score', { n: score });
+  showPoints('chat', score);
   later(goHome, 15000);
 }
 </script>

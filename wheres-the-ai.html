@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Where's the AI?</title>
+<title data-t="title">Where's the AI?</title>
 <link rel="stylesheet" href="academy.css">
 <style>
 .tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; width: 100%; }
@@ -20,17 +20,17 @@
 <div id="stage">
   <section class="screen" id="intro" data-nohud>
     <div class="board" style="height:500px">
-      <p class="kicker">ROBO ACADEMY // WHERE'S THE AI?</p>
-      <p class="title" style="font-size:84px">Where's the AI?</p>
-      <p class="intro-how">12 everyday things. Some have AI inside, some just follow simple rules. Can you find all the AI?</p>
+      <p class="kicker" data-t="kicker"></p>
+      <p class="title" style="font-size:84px" data-t="title"></p>
+      <p class="intro-how" data-t="how"></p>
       <div id="introIcon"></div>
     </div>
-    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="start()">Start</button></div>
+    <div class="row"><button onclick="goArcade()" data-t="arcade"></button><button class="go huge" onclick="start()" data-t="start"></button></div>
   </section>
 
   <section class="screen" id="play">
     <div class="board" style="height:450px">
-      <p class="txt" id="playHint">Tap everything that uses AI, then press CHECK.</p>
+      <p class="txt" id="playHint"></p>
       <div class="tiles" id="tiles"></div>
     </div>
     <div class="reveal" id="qReveal"></div>
@@ -39,14 +39,15 @@
 
   <section class="screen" id="end" data-nohud>
     <div class="report">
-      <p class="kicker">ROBO ACADEMY // AI SPOTTER REPORT</p>
+      <p class="kicker" data-t="reportKicker"></p>
       <p class="rc-title" id="endHead"></p>
       <ul class="rc-list">
-        <li><span data-tick></span>AI is already inside lots of everyday things.</li>
-        <li><span data-tick></span>AI learns from data. Simple machines just follow fixed rules.</li>
+        <li><span data-tick></span><span data-t="lesson1"></span></li>
+        <li><span data-tick></span><span data-t="lesson2"></span></li>
       </ul>
-      <p class="rc-comment">Next time you use an app, ask: is there AI inside?</p>
-      <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+      <p class="rc-comment" data-t="endNote"></p>
+      <p class="rc-comment" id="endPoints"></p>
+      <div class="row"><button class="go" onclick="start()" data-t="playAgain"></button><button onclick="goArcade()" data-t="backToArcade"></button></div>
     </div>
   </section>
 </div>
@@ -54,21 +55,62 @@
 <script id="logic">
 // 12 everyday things: 6 use AI, 6 don't. No grey areas (no "smart" gadgets that might or might not).
 const THINGS = [
-  { name: 'Face unlock', icon: 'faceid', ai: true, why: "Your phone's AI learned your face, so it can tell it's you." },
-  { name: 'Spam filter', icon: 'mail', ai: true, why: 'AI learned what junk emails look like and hides them.' },
-  { name: 'Video recommendations', icon: 'play', ai: true, why: 'AI picks videos based on what you watched before.' },
-  { name: 'Voice assistant', icon: 'mic', ai: true, why: 'AI turns your voice into words and works out what you mean.' },
-  { name: 'Map traffic predictions', icon: 'map', ai: true, why: 'AI uses data from lots of phones to predict the traffic.' },
-  { name: 'Camera auto-enhance', icon: 'camera', ai: true, why: 'AI spots the scene, like night or food, and adjusts the photo.' },
-  { name: 'Calculator', icon: 'calc', ai: false, why: 'It follows fixed maths rules. Nothing to learn.' },
-  { name: 'Light switch', icon: 'switch', ai: false, why: 'It just connects a wire. No AI needed.' },
-  { name: 'Microwave timer', icon: 'microwave', ai: false, why: 'It counts down the time you set.' },
-  { name: 'Digital clock', icon: 'clock', ai: false, why: 'It just counts the seconds.' },
-  { name: 'Lift buttons', icon: 'lift', ai: false, why: 'Press a button and it goes to that floor. Fixed rules.' },
-  { name: 'Basic torch', icon: 'torch', ai: false, why: 'A battery, a switch and a bulb. Nothing to learn.' },
+  { name: { en: 'Face unlock', ms: 'Buka kunci wajah' }, icon: 'faceid', ai: true,
+    why: { en: "Your phone's AI learned your face, so it can tell it's you.", ms: 'AI telefon anda telah mempelajari wajah anda, jadi ia tahu itu anda.' } },
+  { name: { en: 'Spam filter', ms: 'Penapis spam' }, icon: 'mail', ai: true,
+    why: { en: 'AI learned what junk emails look like and hides them.', ms: 'AI belajar rupa e-mel sampah dan menyembunyikannya.' } },
+  { name: { en: 'Video recommendations', ms: 'Cadangan video' }, icon: 'play', ai: true,
+    why: { en: 'AI picks videos based on what you watched before.', ms: 'AI memilih video berdasarkan apa yang anda tonton sebelum ini.' } },
+  { name: { en: 'Voice assistant', ms: 'Pembantu suara' }, icon: 'mic', ai: true,
+    why: { en: 'AI turns your voice into words and works out what you mean.', ms: 'AI menukar suara anda kepada perkataan dan memahami maksud anda.' } },
+  { name: { en: 'Map traffic predictions', ms: 'Ramalan trafik peta' }, icon: 'map', ai: true,
+    why: { en: 'AI uses data from lots of phones to predict the traffic.', ms: 'AI menggunakan data daripada banyak telefon untuk meramal trafik.' } },
+  { name: { en: 'Camera auto-enhance', ms: 'Pengesan suasana kamera' }, icon: 'camera', ai: true,
+    why: { en: 'AI spots the scene, like night or food, and adjusts the photo.', ms: 'AI mengenal pasti suasana, seperti malam atau makanan, dan melaraskan foto.' } },
+  { name: { en: 'Calculator', ms: 'Kalkulator' }, icon: 'calc', ai: false,
+    why: { en: 'It follows fixed maths rules. Nothing to learn.', ms: 'Ia ikut peraturan matematik yang tetap. Tiada apa-apa untuk dipelajari.' } },
+  { name: { en: 'Light switch', ms: 'Suis lampu' }, icon: 'switch', ai: false,
+    why: { en: 'It just connects a wire. No AI needed.', ms: 'Ia cuma menyambung wayar. Tiada AI diperlukan.' } },
+  { name: { en: 'Microwave timer', ms: 'Pemasa ketuhar mikro' }, icon: 'microwave', ai: false,
+    why: { en: 'It counts down the time you set.', ms: 'Ia mengira detik masa yang anda tetapkan.' } },
+  { name: { en: 'Digital clock', ms: 'Jam digital' }, icon: 'clock', ai: false,
+    why: { en: 'It just counts the seconds.', ms: 'Ia cuma mengira saat.' } },
+  { name: { en: 'Lift buttons', ms: 'Butang lif' }, icon: 'lift', ai: false,
+    why: { en: 'Press a button and it goes to that floor. Fixed rules.', ms: 'Tekan butang dan ia pergi ke tingkat itu. Peraturan tetap.' } },
+  { name: { en: 'Basic torch', ms: 'Lampu suluh biasa' }, icon: 'torch', ai: false,
+    why: { en: 'A battery, a switch and a bulb. Nothing to learn.', ms: 'Bateri, suis dan mentol. Tiada apa-apa untuk dipelajari.' } },
 ];
 // How many tiles the player got right: picked and AI, or left alone and not AI.
-const grade = selected => THINGS.filter((t, i) => selected.has(i) === t.ai).length;
+const grade = selected => THINGS.filter((x, i) => selected.has(i) === x.ai).length;
+
+const STR = {
+  en: {
+    title: "Where's the AI?", kicker: "ROBO ACADEMY // WHERE'S THE AI?",
+    how: '12 everyday things. Some have AI inside, some just follow simple rules. Can you find all the AI?',
+    hi: "AI hides inside things you use every day. Let's find it!",
+    playHint: 'Tap everything that uses AI, then press CHECK.', findAI: 'FIND THE AI', whichUse: 'Which of these use AI? Tap them all!',
+    usesAI: 'USES AI', noAI: 'NO AI', check: 'CHECK', great: 'Great spotting!', hard: 'Some AI is hard to spot!',
+    tapWhy: 'Tap any tile to see why.', nRight: '{n} of 12 right!',
+    hasAI: 'That one has AI inside!', simpleRules: 'No AI there, just simple rules.',
+    thingAI: '{name}: uses AI.', thingNoAI: '{name}: no AI.', nowYouKnow: 'Now you know where AI hides!',
+    reportKicker: 'ROBO ACADEMY // AI SPOTTER REPORT',
+    lesson1: 'AI is already inside lots of everyday things.', lesson2: 'AI learns from data. Simple machines just follow fixed rules.',
+    endNote: 'Next time you use an app, ask: is there AI inside?',
+  },
+  ms: {
+    title: 'Mana AI-nya?', kicker: 'AKADEMI ROBO // MANA AI-NYA?',
+    how: '12 benda harian. Ada yang mempunyai AI di dalamnya, ada yang cuma ikut peraturan mudah. Bolehkah anda cari semua AI?',
+    hi: 'AI tersembunyi dalam benda yang anda guna setiap hari. Jom cari!',
+    playHint: 'Ketik semua yang menggunakan AI, kemudian tekan SEMAK.', findAI: 'CARI AI', whichUse: 'Yang mana menggunakan AI? Ketik semuanya!',
+    usesAI: 'ADA AI', noAI: 'TIADA AI', check: 'SEMAK', great: 'Pandai mengesan!', hard: 'Sesetengah AI memang susah dikesan!',
+    tapWhy: 'Ketik mana-mana petak untuk tahu sebabnya.', nRight: '{n} daripada 12 betul!',
+    hasAI: 'Yang itu ada AI di dalamnya!', simpleRules: 'Tiada AI di situ, cuma peraturan mudah.',
+    thingAI: '{name}: ada AI.', thingNoAI: '{name}: tiada AI.', nowYouKnow: 'Kini anda tahu di mana AI bersembunyi!',
+    reportKicker: 'AKADEMI ROBO // LAPORAN PENCARI AI',
+    lesson1: 'AI sudah ada dalam banyak benda harian.', lesson2: 'AI belajar daripada data. Mesin mudah cuma ikut peraturan tetap.',
+    endNote: 'Lain kali anda guna aplikasi, tanya: ada AI di dalamnya?',
+  },
+};
 </script>
 <script>
 const TILE_ICONS = {
@@ -90,32 +132,32 @@ const tileIcon = key => `<svg viewBox="0 0 48 48" width="48" height="48" aria-hi
 let G = {};
 
 function init() {
-  setRobo('happy'); say("AI hides inside things you use every day. Let's find it!");
+  setRobo('happy'); say(t('hi'));
   $('introIcon').innerHTML = iconSVG('search', 110);
   show('intro'); armIdle();
 }
 
 function start() {
-  gen++; G = { sel: new Set(), checked: false, order: shuffle(THINGS.map((t, i) => i)) };
-  hud('FIND THE AI', "Where's the AI?");
-  $('qReveal').innerHTML = '';
-  show('play'); setRobo('think'); say('Which of these use AI? Tap them all!');
+  gen++; G = { sel: new Set(), checked: false, order: shuffle(THINGS.map((x, i) => i)) };
+  hud(t('findAI'), t('title'));
+  $('qReveal').innerHTML = ''; $('playHint').textContent = t('playHint');
+  show('play'); setRobo('think'); say(t('whichUse'));
   render(); armIdle();
 }
 
 function render() {
   $('tiles').innerHTML = G.order.map(i => {
-    const t = THINGS[i], on = G.sel.has(i);
+    const x = THINGS[i], on = G.sel.has(i);
     let cls = on ? ' on' : '', extra = '';
     if (G.checked) {
-      const ok = on === t.ai;
+      const ok = on === x.ai;
       cls += ok ? ' right' : ' wrong';
-      extra = `<b class="badge${ok ? '' : ' no'}">${mark(ok, 28)}</b><span class="truth">${t.ai ? 'USES AI' : 'NO AI'}</span>`;
+      extra = `<b class="badge${ok ? '' : ' no'}">${mark(ok, 28)}</b><span class="truth">${t(x.ai ? 'usesAI' : 'noAI')}</span>`;
     }
-    return `<button class="tile${cls}" onclick="tap(${i})">${tileIcon(t.icon)}<span>${t.name}</span>${extra}</button>`;
+    return `<button class="tile${cls}" onclick="tap(${i})">${tileIcon(x.icon)}<span>${L(x.name)}</span>${extra}</button>`;
   }).join('');
   if (!G.checked) {
-    $('qChoices').innerHTML = `<button class="go" id="checkBtn" onclick="check()"${G.sel.size ? '' : ' disabled'}>CHECK</button>`;
+    $('qChoices').innerHTML = `<button class="go" id="checkBtn" onclick="check()"${G.sel.size ? '' : ' disabled'}>${t('check')}</button>`;
   }
 }
 
@@ -131,24 +173,24 @@ function check() {
   $('qChoices').innerHTML = '';
   render();
   setRobo(G.right >= 10 ? 'happy' : 'think');
-  say(G.right >= 10 ? 'Great spotting!' : 'Some AI is hard to spot!');
-  $('playHint').textContent = 'Tap any tile to see why.';
-  $('qReveal').innerHTML = `<b class="${G.right >= 10 ? 'yes' : 'no'}">${G.right} of 12 right!</b> Tap any tile to see why.`;
-  later(() => { $('qChoices').innerHTML = '<button class="go" onclick="finish()">Finish</button>'; }, 600);
+  say(t(G.right >= 10 ? 'great' : 'hard'));
+  $('playHint').textContent = t('tapWhy');
+  $('qReveal').innerHTML = `<b class="${G.right >= 10 ? 'yes' : 'no'}">${t('nRight', { n: G.right })}</b> ${t('tapWhy')}`;
+  later(() => { $('qChoices').innerHTML = `<button class="go" onclick="finish()">${t('finish')}</button>`; }, 600);
   armIdle();
 }
 
 function explain(i) {
-  const t = THINGS[i];
-  say(t.ai ? 'That one has AI inside!' : 'No AI there, just simple rules.');
-  $('qReveal').innerHTML = `<b class="${t.ai ? 'yes' : 'no'}">${t.name}: ${t.ai ? 'uses AI.' : 'no AI.'}</b> ${t.why}`;
+  const x = THINGS[i];
+  say(t(x.ai ? 'hasAI' : 'simpleRules'));
+  $('qReveal').innerHTML = `<b class="${x.ai ? 'yes' : 'no'}">${t(x.ai ? 'thingAI' : 'thingNoAI', { name: L(x.name) })}</b> ${L(x.why)}`;
 }
 
 function finish() {
   show('end'); disarmIdle(); setRobo('happy');
-  say('Now you know where AI hides!');
-  $('endHead').textContent = `You got ${G.right} of 12 right!`;
-  $('playHint').textContent = 'Tap everything that uses AI, then press CHECK.';
+  say(t('nowYouKnow'));
+  $('endHead').textContent = t('gotOf', { n: G.right, total: 12 });
+  showPoints('where', pct(G.right, 12));
   later(goHome, 15000);
 }
 </script>

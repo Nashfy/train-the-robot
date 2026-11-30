@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Feed the Feed</title>
+<title data-t="title">Feed the Feed</title>
 <link rel="stylesheet" href="academy.css">
 <style>
 .split { display: flex; gap: 34px; align-items: center; width: 100%; height: 100%; }
@@ -25,12 +25,12 @@
 <div id="stage">
   <section class="screen" id="intro" data-nohud>
     <div class="board" style="height:500px">
-      <p class="kicker">ROBO ACADEMY // FEED THE FEED</p>
-      <p class="title" style="font-size:84px">Feed the Feed</p>
-      <p class="intro-how">Scroll a pretend video app. LIKE what you enjoy and SKIP the rest. Watch what the app's AI does to your feed.</p>
+      <p class="kicker" data-t="kicker"></p>
+      <p class="title" style="font-size:84px" data-t="title"></p>
+      <p class="intro-how" data-t="how"></p>
       <div id="introIcon"></div>
     </div>
-    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="start()">Start</button></div>
+    <div class="row"><button onclick="goArcade()" data-t="arcade"></button><button class="go huge" onclick="start()" data-t="start"></button></div>
   </section>
 
   <section class="screen" id="play">
@@ -38,7 +38,7 @@
       <div class="split">
         <div class="phone" id="phone"></div>
         <div class="mixbox">
-          <p class="who">YOUR FEED MIX</p>
+          <p class="who" data-t="feedMix"></p>
           <div class="mixbar" id="mixbar"></div>
           <div class="legend" id="legend"></div>
         </div>
@@ -50,14 +50,15 @@
 
   <section class="screen" id="end" data-nohud>
     <div class="report">
-      <p class="kicker">ROBO ACADEMY // FEED REPORT</p>
+      <p class="kicker" data-t="reportKicker"></p>
       <p class="rc-title" id="endHead"></p>
       <ul class="rc-list">
-        <li><span data-tick></span>Recommendation AI shows you more of what you click.</li>
-        <li><span data-tick></span>Explore on purpose, so you see more of the world.</li>
+        <li><span data-tick></span><span data-t="lesson1"></span></li>
+        <li><span data-tick></span><span data-t="lesson2"></span></li>
       </ul>
-      <p class="rc-comment">Video and social apps use AI like this to choose what you see.</p>
-      <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+      <p class="rc-comment" data-t="endNote"></p>
+      <p class="rc-comment" id="endPoints"></p>
+      <div class="row"><button class="go" onclick="start()" data-t="playAgain"></button><button onclick="goArcade()" data-t="backToArcade"></button></div>
     </div>
   </section>
 </div>
@@ -65,13 +66,24 @@
 <script id="logic">
 // A tiny real recommender: each topic has a weight; likes grow it, skips shrink it; the next post is picked by weight.
 const TOPICS = ['sports', 'cats', 'cooking', 'space', 'music', 'games'];
+const TOPIC_NAMES = {
+  sports: { en: 'sports', ms: 'sukan' }, cats: { en: 'cats', ms: 'kucing' }, cooking: { en: 'cooking', ms: 'memasak' },
+  space: { en: 'space', ms: 'angkasa' }, music: { en: 'music', ms: 'muzik' }, games: { en: 'games', ms: 'permainan' },
+};
+const P = (en, ms) => ({ en, ms });
 const POSTS = {
-  sports: ['Best football goals this week', 'Badminton trick shot!', 'How to dribble like a pro', 'Fastest sprint finish ever'],
-  cats: ['Cat learns to high-five', 'Kitten learns to jump', 'Cat sleeps in a tiny box', 'Cat plays the piano'],
-  cooking: ['5-minute fried rice', 'Fluffy pancake hack', 'Making roti canai at home', 'Rainbow cupcakes'],
-  space: ['Rocket launch in slow motion', 'What is a black hole?', 'Life on the space station', 'Mars rover selfie'],
-  music: ['Drum solo in a garage', 'Learn 3 guitar chords', 'Choir sings in an echo tunnel', 'Beatbox battle'],
-  games: ['Speedrun world record', 'Build a castle in 60 seconds', 'The puzzle level nobody can beat', 'Top 5 funny game glitches'],
+  sports: [P('Best football goals this week', 'Gol bola sepak terbaik minggu ini'), P('Badminton trick shot!', 'Pukulan helah badminton!'),
+    P('How to dribble like a pro', 'Cara menggelecek seperti pemain pro'), P('Fastest sprint finish ever', 'Penamat pecut terpantas pernah dirakam')],
+  cats: [P('Cat learns to high-five', 'Kucing belajar bersalam'), P('Kitten learns to jump', 'Anak kucing belajar melompat'),
+    P('Cat sleeps in a tiny box', 'Kucing tidur dalam kotak kecil'), P('Cat plays the piano', 'Kucing bermain piano')],
+  cooking: [P('5-minute fried rice', 'Nasi goreng 5 minit'), P('Fluffy pancake hack', 'Petua lempeng gebu'),
+    P('Making roti canai at home', 'Buat roti canai di rumah'), P('Rainbow cupcakes', 'Kek cawan pelangi')],
+  space: [P('Rocket launch in slow motion', 'Pelancaran roket dalam gerak perlahan'), P('What is a black hole?', 'Apa itu lohong hitam?'),
+    P('Life on the space station', 'Kehidupan di stesen angkasa'), P('Mars rover selfie', 'Swafoto kenderaan penjelajah Marikh')],
+  music: [P('Drum solo in a garage', 'Solo dram di dalam garaj'), P('Learn 3 guitar chords', 'Belajar 3 kord gitar'),
+    P('Choir sings in an echo tunnel', 'Koir menyanyi dalam terowong bergema'), P('Beatbox battle', 'Pertandingan beatbox')],
+  games: [P('Speedrun world record', 'Rekod dunia speedrun'), P('Build a castle in 60 seconds', 'Bina istana dalam 60 saat'),
+    P('The puzzle level nobody can beat', 'Tahap teka-teki yang tiada siapa boleh tewaskan'), P('Top 5 funny game glitches', '5 ralat permainan paling lucu')],
 };
 const BUBBLE = 0.6;
 const newFeed = () => ({ w: TOPICS.map(() => 1) });
@@ -84,6 +96,43 @@ const nextTopic = (f, rand) => {
   return f.w.length - 1;
 };
 const breakBubble = f => { f.w = TOPICS.map(() => 1); };
+
+const STR = {
+  en: {
+    title: 'Feed the Feed', kicker: 'ROBO ACADEMY // FEED THE FEED',
+    how: "Scroll a pretend video app. LIKE what you enjoy and SKIP the rest. Watch what the app's AI does to your feed.",
+    hi: "I'm the app's AI. I'll learn what you like!", feedMix: 'YOUR FEED MIX',
+    postNum: 'POST {n} / {total}', exploreNum: 'EXPLORE {n} / {total}', like: 'LIKE', skip: 'SKIP',
+    watching: 'Like or skip? I am watching!', fresh: "Fresh start! Let's see everything again.",
+    showMore: "Ooh, you like {topic}! I'll show you more.", showLess: "Not into {topic}? I'll show less of it.",
+    yourFeed: 'YOUR FEED', onlyShow: 'I only show you {topic} now. Oops!',
+    stillMixedSay: 'Your feed is still mixed. Like one thing a lot and watch what I do!',
+    bubble: "That's a filter bubble!", feedIs: 'Your feed is {p}% {topic}.', stillMixed: 'Still mixed!', topOnly: 'Your top topic is only {p}%.',
+    breakBtn: 'Break the bubble', exploreBtn: 'Explore more', broken: 'Bubble broken!', freshMix: 'Fresh mix!',
+    showsAll: 'Your feed shows everything again.', exploreSay: 'Explore on purpose, and you see more of the world!',
+    hitBubble: 'Your feed hit {p}% {topic}!', reached: 'Your top topic reached {p}%.',
+    reportKicker: 'ROBO ACADEMY // FEED REPORT',
+    lesson1: 'Recommendation AI shows you more of what you click.', lesson2: 'Explore on purpose, so you see more of the world.',
+    endNote: 'Video and social apps use AI like this to choose what you see.',
+  },
+  ms: {
+    title: 'Suapan Ajaib', kicker: 'AKADEMI ROBO // SUAPAN AJAIB',
+    how: 'Tatal aplikasi video olok-olok. SUKA apa yang anda gemari dan LANGKAU yang lain. Lihat apa yang AI aplikasi itu lakukan pada suapan anda.',
+    hi: 'Saya AI aplikasi ini. Saya akan belajar apa yang anda suka!', feedMix: 'CAMPURAN SUAPAN ANDA',
+    postNum: 'HANTARAN {n} / {total}', exploreNum: 'TEROKA {n} / {total}', like: 'SUKA', skip: 'LANGKAU',
+    watching: 'Suka atau langkau? Saya sedang memerhati!', fresh: 'Mula semula! Jom lihat semuanya lagi.',
+    showMore: 'Ooh, anda suka {topic}! Saya akan tunjuk lagi.', showLess: 'Tak minat {topic}? Saya akan kurangkan.',
+    yourFeed: 'SUAPAN ANDA', onlyShow: 'Sekarang saya cuma tunjuk {topic}. Alamak!',
+    stillMixedSay: 'Suapan anda masih bercampur. Suka satu perkara banyak kali dan lihat apa saya buat!',
+    bubble: 'Itulah gelembung penapis!', feedIs: 'Suapan anda {p}% {topic}.', stillMixed: 'Masih bercampur!', topOnly: 'Topik utama anda hanya {p}%.',
+    breakBtn: 'Pecahkan gelembung', exploreBtn: 'Teroka lagi', broken: 'Gelembung dipecahkan!', freshMix: 'Campuran baharu!',
+    showsAll: 'Suapan anda tunjuk semuanya semula.', exploreSay: 'Teroka dengan sengaja, dan anda akan lihat lebih banyak tentang dunia!',
+    hitBubble: 'Suapan anda mencecah {p}% {topic}!', reached: 'Topik utama anda mencapai {p}%.',
+    reportKicker: 'AKADEMI ROBO // LAPORAN SUAPAN',
+    lesson1: 'AI cadangan menunjukkan lebih banyak apa yang anda klik.', lesson2: 'Teroka dengan sengaja, supaya anda melihat lebih banyak tentang dunia.',
+    endNote: 'Aplikasi video dan media sosial menggunakan AI seperti ini untuk memilih apa yang anda lihat.',
+  },
+};
 </script>
 <script>
 const COLORS = ['#ff9f43', '#ff7eb6', '#ffd24a', '#8b7bff', '#5ef0b0', '#38e1ff'];
@@ -95,15 +144,16 @@ const TOPIC_ICONS = [
   '<path d="M18 36V10l20-4v26"/><circle cx="13" cy="36" r="5"/><circle cx="33" cy="32" r="5"/>',
   '<rect x="5" y="14" width="38" height="22" rx="11"/><path d="M14 21v8M10 25h8"/><circle cx="31" cy="23" r="2"/><circle cx="36" cy="28" r="2"/>',
 ];
-const topicIcon = (t, size) => `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="${COLORS[t]}"
-  stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${TOPIC_ICONS[t]}</svg>`;
+const topicIcon = (k, size) => `<svg viewBox="0 0 48 48" width="${size}" height="${size}" aria-hidden="true" fill="none" stroke="${COLORS[k]}"
+  stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${TOPIC_ICONS[k]}</svg>`;
+const topicName = k => L(TOPIC_NAMES[TOPICS[k]]);
 const ICO_LIKE = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linejoin="round"><path d="M20 34s-13-8-13-17a7 7 0 0 1 13-4 7 7 0 0 1 13 4c0 9-13 17-13 17z"/></svg>';
 const ICO_SKIP = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 10l11 10-11 10M21 10l11 10-11 10"/></svg>';
 const FEED_POSTS = 10, EXPLORE_POSTS = 4;
 let G = {};
 
 function init() {
-  setRobo('happy'); say("I'm the app's AI. I'll learn what you like!");
+  setRobo('happy'); say(t('hi'));
   $('introIcon').innerHTML = iconSVG('feed', 110);
   show('intro'); armIdle();
 }
@@ -116,8 +166,8 @@ function start() {
 
 function drawMix() {
   const m = mix(G.feed), lead = m.indexOf(Math.max(...m));
-  $('mixbar').innerHTML = m.map((s, t) => `<span style="width:${(s * 100).toFixed(1)}%;background:${COLORS[t]}"></span>`).join('');
-  $('legend').innerHTML = TOPICS.map((name, t) => `<div class="${t === lead ? 'lead' : ''}"><i style="background:${COLORS[t]}"></i>${name}<b>${Math.round(m[t] * 100)}%</b></div>`).join('');
+  $('mixbar').innerHTML = m.map((s, k) => `<span style="width:${(s * 100).toFixed(1)}%;background:${COLORS[k]}"></span>`).join('');
+  $('legend').innerHTML = TOPICS.map((_, k) => `<div class="${k === lead ? 'lead' : ''}"><i style="background:${COLORS[k]}"></i>${topicName(k)}<b>${Math.round(m[k] * 100)}%</b></div>`).join('');
 }
 
 function nextPost() {
@@ -126,39 +176,38 @@ function nextPost() {
   guardTaps();
   G.topic = nextTopic(G.feed, Math.random);
   const titles = POSTS[TOPICS[G.topic]];
-  hud(`${G.phase === 'feed' ? 'POST' : 'EXPLORE'} ${two(G.n + 1)} / ${two(total)}`, 'Feed the Feed');
-  $('phone').innerHTML = `<div class="pop">${topicIcon(G.topic, 120)}</div><p class="topic" style="color:${COLORS[G.topic]}">${TOPICS[G.topic].toUpperCase()}</p>
-    <p class="ptitle">${titles[Math.floor(Math.random() * titles.length)]}</p>`;
-  $('qChoices').innerHTML = `<button class="friendly" id="bLike">${ICO_LIKE}LIKE</button><button id="bSkip">${ICO_SKIP}SKIP</button>`;
+  hud(t(G.phase === 'feed' ? 'postNum' : 'exploreNum', { n: two(G.n + 1), total: two(total) }), t('title'));
+  $('phone').innerHTML = `<div class="pop">${topicIcon(G.topic, 120)}</div><p class="topic" style="color:${COLORS[G.topic]}">${topicName(G.topic).toUpperCase()}</p>
+    <p class="ptitle">${L(titles[Math.floor(Math.random() * titles.length)])}</p>`;
+  $('qChoices').innerHTML = `<button class="friendly" id="bLike">${ICO_LIKE}${t('like')}</button><button id="bSkip">${ICO_SKIP}${t('skip')}</button>`;
   $('bLike').onclick = () => react(true);
   $('bSkip').onclick = () => react(false);
-  if (G.n === 0) { setRobo('think'); say(G.phase === 'feed' ? 'Like or skip? I am watching!' : "Fresh start! Let's see everything again."); }
+  if (G.n === 0) { setRobo('think'); say(t(G.phase === 'feed' ? 'watching' : 'fresh')); }
   armIdle();
 }
 
 function react(liked) {
   $('bLike').disabled = $('bSkip').disabled = true; // one reaction per post
-  const name = TOPICS[G.topic];
   (liked ? like : skip)(G.feed, G.topic);
   setRobo('happy');
-  say(liked ? `Ooh, you like ${name}! I'll show you more.` : `Not into ${name}? I'll show less of it.`);
+  say(t(liked ? 'showMore' : 'showLess', { topic: topicName(G.topic) }));
   drawMix(); G.n++;
   later(nextPost, 350);
 }
 
 function verdict() {
-  const m = mix(G.feed), top = m.indexOf(Math.max(...m)), pct = Math.round(m[top] * 100);
-  G.peak = { pct, name: TOPICS[top], bubble: m[top] > BUBBLE };
-  hud('YOUR FEED', 'Feed the Feed');
-  $('phone').innerHTML = `${topicIcon(top, 120)}<p class="ptitle">${pct}% ${TOPICS[top]}</p>`;
+  const m = mix(G.feed), top = m.indexOf(Math.max(...m)), p = Math.round(m[top] * 100);
+  G.peak = { p, top, bubble: m[top] > BUBBLE };
+  hud(t('yourFeed'), t('title'));
+  $('phone').innerHTML = `${topicIcon(top, 120)}<p class="ptitle">${p}% ${topicName(top)}</p>`;
   setRobo(G.peak.bubble ? 'oops' : 'think');
-  say(G.peak.bubble ? `I only show you ${TOPICS[top]} now. Oops!` : 'Your feed is still mixed. Like one thing a lot and watch what I do!');
+  say(G.peak.bubble ? t('onlyShow', { topic: topicName(top) }) : t('stillMixedSay'));
   $('qReveal').innerHTML = G.peak.bubble
-    ? `<b class="no">That's a filter bubble!</b> Your feed is ${pct}% ${TOPICS[top]}.`
-    : `<b class="yes">Still mixed!</b> Your top topic is only ${pct}%.`;
+    ? `<b class="no">${t('bubble')}</b> ${t('feedIs', { p, topic: topicName(top) })}`
+    : `<b class="yes">${t('stillMixed')}</b> ${t('topOnly', { p })}`;
   $('qChoices').innerHTML = '';
   later(() => {
-    $('qChoices').innerHTML = `<button class="go" id="bBreak">${G.peak.bubble ? 'Break the bubble' : 'Explore more'}</button>`;
+    $('qChoices').innerHTML = `<button class="go" id="bBreak">${t(G.peak.bubble ? 'breakBtn' : 'exploreBtn')}</button>`;
     $('bBreak').onclick = explore;
   }, 600);
   armIdle();
@@ -166,15 +215,15 @@ function verdict() {
 
 function explore() {
   breakBubble(G.feed); G.phase = 'explore'; G.n = 0;
-  $('qReveal').innerHTML = G.peak.bubble ? '<b class="yes">Bubble broken!</b> Your feed shows everything again.'
-    : '<b class="yes">Fresh mix!</b> Your feed shows everything again.';
+  $('qReveal').innerHTML = `<b class="yes">${t(G.peak.bubble ? 'broken' : 'freshMix')}</b> ${t('showsAll')}`;
   drawMix(); nextPost();
 }
 
 function end() {
   show('end'); disarmIdle(); setRobo('happy');
-  say('Explore on purpose, and you see more of the world!');
-  $('endHead').textContent = G.peak.bubble ? `Your feed hit ${G.peak.pct}% ${G.peak.name}!` : `Your top topic reached ${G.peak.pct}%.`;
+  say(t('exploreSay'));
+  $('endHead').textContent = G.peak.bubble ? t('hitBubble', { p: G.peak.p, topic: topicName(G.peak.top) }) : t('reached', { p: G.peak.p });
+  showPoints('feed', 100);
   later(goHome, 15000);
 }
 </script>
