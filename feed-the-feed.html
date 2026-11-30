@@ -175,7 +175,7 @@ function end() {
   show('end'); disarmIdle(); setRobo('happy');
   say('Explore on purpose, and you see more of the world!');
   $('endHead').textContent = G.peak.bubble ? `Your feed hit ${G.peak.pct}% ${G.peak.name}!` : `Your top topic reached ${G.peak.pct}%.`;
-  later(goArcade, 15000);
+  later(goHome, 15000);
 }
 </script>
 </body>

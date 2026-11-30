@@ -358,7 +358,7 @@ function round4Test() {
 function end() {
   show('end'); disarmIdle(); setRobo('happy'); say('Thanks for teaching me!');
   $('final').textContent = `Robo went from ${G.r4before}/6 to ${G.final}/6. You're a Certified AI Trainer!`;
-  later(goArcade, 15000);
+  later(goHome, 15000);
 }
 
 function init() { $('sticker').innerHTML = starSVG(true, 120); reset(); }

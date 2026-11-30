@@ -110,7 +110,7 @@ function start() {
       say(right >= 8 ? 'You keep your secrets safe. Nice!' : 'Some of those were tricky!');
       $('endHead').textContent = `You got ${right} of 10 right!`;
       $('endNote').textContent = "Not sure? Ask a grown-up you trust before you share.";
-      later(goArcade, 15000);
+      later(goHome, 15000);
     },
   });
 }

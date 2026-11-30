@@ -25,6 +25,16 @@ A.GAMES.forEach(g => {
 });
 const READY = A.GAMES.filter(g => g.ready).map(g => g.file);
 
+// --- start screen + theme ---
+{
+  const idx = read('index.html'), js = read('academy.js'), css = read('academy.css');
+  assert(/<section class="screen" id="title"/.test(idx), 'index.html needs a title (start) screen');
+  assert(/const goHome = /.test(js) && /setTimeout\(goHome, 30000\)/.test(js), 'idle goes to the start screen');
+  assert(/const goArcade = \(\) => \{ location\.href = 'index\.html#menu'/.test(js), 'Back to arcade goes straight to the menu');
+  READY.forEach(f => assert(!/later\(goArcade, 15000\)/.test(read(f)), `${f}: end screen should time out to the start screen`));
+  assert(/--board:/.test(css) && /Segoe Print/.test(css), 'Robo\'s Classroom theme (chalkboard + chalk font)');
+}
+
 // --- every page: scripts parse, nothing external, no emoji ---
 for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   const s = read(f);

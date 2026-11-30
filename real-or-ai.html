@@ -110,7 +110,7 @@ function start() {
       setRobo(right >= 8 ? 'happy' : 'think');
       say(right >= 8 ? 'Wow, sharp eyes!' : 'AI pictures are getting really hard to spot!');
       $('endHead').textContent = `You got ${right} of 10 right!`;
-      later(goArcade, 15000);
+      later(goHome, 15000);
     },
   });
 }

@@ -8,12 +8,22 @@
 </head>
 <body>
 <div id="stage">
-  <section class="screen" id="menu" data-nohud>
-    <p class="kicker">ROBO ACADEMY // ARCADE</p>
-    <p class="title" style="font-size:76px">Pick a game!</p>
-    <p class="ticker" id="ticker"></p>
-    <div class="menu-grid" id="menuGrid"></div>
+  <section class="screen" id="title" data-nohud>
+    <div class="board" style="height:540px">
+      <p class="kicker">OPEN DAY // AI CLASS</p>
+      <p class="title" style="font-size:104px">Robo Academy</p>
+      <p class="txt" style="font-size:34px">7 quick games about AI. Can you outsmart a robot?</p>
+      <div class="row bob" id="titleMons"></div>
+      <p class="ticker" id="ticker"></p>
+    </div>
+    <button class="go huge pulse" onclick="openMenu()">Tap to start</button>
     <p class="hint">Press F11 for fullscreen.</p>
+  </section>
+
+  <section class="screen" id="menu" data-nohud>
+    <p class="kicker">ROBO ACADEMY // PICK A GAME</p>
+    <p class="title">Pick a game!</p>
+    <div class="menu-grid" id="menuGrid"></div>
   </section>
 </div>
 <script src="academy.js"></script>
@@ -49,20 +59,26 @@ const TICKER = ['> 7 games. 1 to 2 minutes each.', '> Can a robot be unfair? Fin
 function tick(k) { $('ticker').textContent = TICKER[k % TICKER.length]; later(() => tick(k + 1), 3500); }
 
 function init() {
-  setRobo('happy'); say("Hi! Pick any game. I'll be your study buddy!");
+
   // Bento menu: Train the Robot is the tall featured tile, the other six fill a 3 x 2 grid. Each game has its own colour.
   $('menuGrid').innerHTML = GAMES.map((g, i) => {
     const featured = i === 0;
     const body = `${featured ? '<span class="start-here">START HERE</span>' : ''}
-      <span class="gicon">${iconSVG(g.icon, featured ? 40 : 36, g.color)}</span>
+      <span class="gicon">${iconSVG(g.icon, featured ? 40 : 36, '#1f2a44')}</span>
       <span class="gname">${g.name}</span><span class="gblurb">${g.blurb}</span>
       ${featured ? `<span class="featured-mons">${[{ c: 0, m: 0, h: 2, e: 1, s: 1 }, { c: 1, m: 1, h: 1, e: 0, s: 0 }, { c: 3, m: 0, h: 0, e: 2, s: 1 }].map(x => monsterSVG(x, 76)).join('')}</span>` : ''}
       <span class="gtime">${g.ready ? `ABOUT ${g.mins} MIN` : 'COMING SOON'}</span>`;
     const attrs = `class="game-card${featured ? ' featured' : ''}${g.ready ? '' : ' soon'}" style="--c:${g.color}"`;
     return g.ready ? `<a ${attrs} href="${g.file}">${body}</a>` : `<div ${attrs}>${body}</div>`;
   }).join('');
-  show('menu'); tick(0);
+  $('titleMons').innerHTML = [{ c: 0, m: 0, h: 2, e: 1, s: 1 }, { c: 1, m: 1, h: 1, e: 0, s: 0 }, { c: 2, m: 0, h: 0, e: 0, s: 0 }, { c: 3, m: 0, h: 1, e: 2, s: 1 }]
+    .map(x => monsterSVG(x, 130)).join('');
+  location.hash === '#menu' ? openMenu() : showTitle();
 }
+
+// Start screen: attract mode, waits for a tap. The menu times out back here.
+function showTitle() { setRobo('happy'); say('Welcome to Robo Academy! Tap START to play.'); show('title'); disarmIdle(); tick(0); }
+function openMenu() { gen++; setRobo('happy'); say("Pick any game. I'll be your study buddy!"); show('menu'); armIdle(); }
 </script>
 </body>
 </html>

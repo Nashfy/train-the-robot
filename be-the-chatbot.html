@@ -159,7 +159,7 @@ function end() {
   const pct = chatbotScore(G.picked);
   say(pct >= 80 ? 'You think just like a chatbot!' : 'You picked some surprising words. Humans are creative!');
   $('endHead').textContent = `You think like a chatbot: ${pct}%`;
-  later(goArcade, 15000);
+  later(goHome, 15000);
 }
 </script>
 </body>

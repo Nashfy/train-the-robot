@@ -16,7 +16,7 @@ const INK = '#1f2a44';
 function monsterSVG(x, size = 200) {
   const col = COLOURS[x.c];
   const horn = (cx, tilt) => `<path d="M${cx - 13} 62 Q${cx + tilt} 4 ${cx + 13} 60 Z" fill="#fde68a" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>`;
-  let s = `<svg viewBox="0 0 200 200" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="100" cy="194" rx="66" ry="6" fill="rgba(56,225,255,.28)"/>`;
+  let s = `<svg viewBox="0 0 200 200" width="${size}" height="${size}" aria-hidden="true"><ellipse cx="100" cy="194" rx="66" ry="6" fill="rgba(0,0,0,.22)"/>`;
   if (x.h === 1) s += horn(100, 0);
   if (x.h === 2) s += horn(62, -16) + horn(138, 16);
   s += `<ellipse cx="68" cy="188" rx="20" ry="10" fill="${col}" stroke="${INK}" stroke-width="5"/>
@@ -75,11 +75,11 @@ const faceIcon = (m, size = 40) => `<svg viewBox="0 0 40 40" width="${size}" hei
          <path d="M13 30 Q20 23 27 30" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`
       : `<path d="M12 24 Q20 32 28 24" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round"/>`}</svg>`;
 const mark = (ok, size = 34) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">${ok
-  ? '<path d="M7 21 L16 30 L34 8" fill="none" stroke="#3ef0a0" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
-  : '<path d="M9 9 L31 31 M31 9 L9 31" stroke="#ff5d7a" stroke-width="6" stroke-linecap="round"/>'}</svg>`;
+  ? '<path d="M7 21 L16 30 L34 8" fill="none" stroke="#22a55a" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>'
+  : '<path d="M9 9 L31 31 M31 9 L9 31" stroke="#e5484d" stroke-width="6" stroke-linecap="round"/>'}</svg>`;
 const starSVG = (on, size = 44) => `<svg viewBox="0 0 40 40" width="${size}" height="${size}" aria-hidden="true">
   <path d="M20 3 L25 14.5 L37.5 15.5 L28 24 L31 36.5 L20 30 L9 36.5 L12 24 L2.5 15.5 L15 14.5 Z" stroke-width="3" stroke-linejoin="round"
-    ${on ? 'fill="#ffd24a" stroke="#fff"' : 'fill="none" stroke="rgba(56,225,255,.55)" stroke-dasharray="4 4"'}/></svg>`;
+    ${on ? 'fill="#ffd24a" stroke="#1f2a44"' : 'fill="none" stroke="rgba(31,42,68,.35)" stroke-dasharray="4 4"'}/></svg>`;
 
 // ---------- arcade icons (line art, cyan) ----------
 const ICONS = {
@@ -113,8 +113,9 @@ function fit() { $('stage').style.transform = `translate(-50%, -50%) scale(${Mat
 // Every pending timeout is tied to a "game generation"; bumping gen makes old timers do nothing.
 let gen = 0, idleT = null, armed = false;
 const later = (fn, ms) => { const g = gen; setTimeout(() => { if (g === gen) fn(); }, ms); };
-const goArcade = () => { location.href = 'index.html'; };
-function armIdle() { armed = true; clearTimeout(idleT); idleT = setTimeout(goArcade, 30000); }
+const goArcade = () => { location.href = 'index.html#menu'; }; // Back to arcade: straight to the game menu
+const goHome = () => { location.href = 'index.html'; };        // idle / finished: back to the start screen
+function armIdle() { armed = true; clearTimeout(idleT); idleT = setTimeout(goHome, 30000); }
 function disarmIdle() { armed = false; clearTimeout(idleT); }
 
 function hud(label, title) { $('hudNum').textContent = label; $('hudTitle').textContent = title; }
@@ -127,13 +128,15 @@ function drawStars(done, total, fresh) {
 const SHELL = `<div id="side">
     <div id="bubble" role="status"></div>
     <div id="robo"></div>
-    <svg viewBox="0 0 360 120" width="360" height="120" aria-hidden="true">
-      <defs><radialGradient id="padGlow"><stop offset="0" stop-color="#38e1ff" stop-opacity=".5"/><stop offset="1" stop-color="#38e1ff" stop-opacity="0"/></radialGradient></defs>
-      <ellipse cx="180" cy="44" rx="176" ry="46" fill="url(#padGlow)"/>
-      <path d="M50 40 V70 A130 26 0 0 0 310 70 V40 Z" fill="#0b1a3a" stroke="#38e1ff" stroke-width="2"/>
-      <ellipse cx="180" cy="40" rx="130" ry="26" fill="#12305e" stroke="#38e1ff" stroke-width="3"/>
-      <ellipse cx="180" cy="40" rx="96" ry="18" fill="none" stroke="rgba(56,225,255,.55)" stroke-width="2" stroke-dasharray="7 7"/>
-      <circle cx="80" cy="82" r="4" fill="#38e1ff"/><circle cx="180" cy="95" r="4" fill="#ffd24a"/><circle cx="280" cy="82" r="4" fill="#38e1ff"/>
+    <svg viewBox="0 -44 360 170" width="360" height="170" aria-hidden="true">
+      <path d="M296 -30 q4 -12 14 -12" stroke="#5b3a1a" stroke-width="4" fill="none" stroke-linecap="round"/>
+      <path d="M306 -38 q14 -8 20 4 q-12 6 -20 -4 Z" fill="#4caf50" stroke="#1f2a44" stroke-width="2.5"/>
+      <path d="M294 -28 c-22 -4 -28 18 -18 30 c8 8 14 4 18 2 c4 2 10 6 18 -2 c10 -12 4 -34 -18 -30 Z" fill="#e0453a" stroke="#1f2a44" stroke-width="3.5"/>
+      <rect x="10" y="0" width="340" height="24" rx="6" fill="#b87942" stroke="#1f2a44" stroke-width="4"/>
+      <rect x="30" y="24" width="300" height="100" fill="#a56b3b" stroke="#1f2a44" stroke-width="4"/>
+      <rect x="54" y="44" width="112" height="36" rx="6" fill="#b87942" stroke="#1f2a44" stroke-width="3"/>
+      <rect x="194" y="44" width="112" height="36" rx="6" fill="#b87942" stroke="#1f2a44" stroke-width="3"/>
+      <circle cx="110" cy="62" r="4.5" fill="#1f2a44"/><circle cx="250" cy="62" r="4.5" fill="#1f2a44"/>
     </svg>
   </div>
 
