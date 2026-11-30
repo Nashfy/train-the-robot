@@ -57,6 +57,19 @@ A.GAMES.forEach(g => {
 });
 const READY = A.GAMES.filter(g => g.ready).map(g => g.file);
 
+// --- custom nicknames: safe for a public screen ---
+{
+  const N = logic('index.html', ['nickProblem', 'cleanNick', 'STR']);
+  assert.equal(N.cleanNick('  Ali   Baba '), 'Ali Baba');
+  const is = (want, names) => names.forEach(n => assert.equal(N.nickProblem(n), want, `nickname "${n}"`));
+  is('', ['Ali', 'Kak Long', 'Robo Ninja 7', 'Siti Nur Aisyah', 'Zoë', 'Port Dickson', 'Class Bass', 'Grape Juice', 'Sosial',
+    'Knight Rider', 'Scunthorpe', 'Peacock', 'Jalan Jalan', 'Pussycat', 'Boo Boo', 'Assassin', 'Niger River']);
+  is('nickShort', ['', '   ', 'A']);
+  is('nickChars', ['<b>hi</b>', 'a@b', "Ali's", 'x'.repeat(17), 'Ali\u{1F600}']);
+  is('nickBad', ['Fuuuck', 'BODOH', 'b4bi', 'Sh1t Head', 'you ass', 'Anjing Gila', 'Kimak', 'big b00bs', 'Sial']);
+  ['nickShort', 'nickChars', 'nickBad'].forEach(k => assert(N.STR.en[k] && N.STR.ms[k], k));
+}
+
 // --- start screen + theme ---
 {
   const idx = read('index.html'), js = read('academy.js'), css = read('academy.css');

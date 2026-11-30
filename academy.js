@@ -212,7 +212,7 @@ const SHELL = `<div id="side">
 function mountShell() {
   $('stage').insertAdjacentHTML('afterbegin', SHELL);
   addEventListener('click', e => { if (performance.now() - shownAt < 400) { e.stopPropagation(); e.preventDefault(); } }, true);
-  addEventListener('pointerdown', () => { if (armed) armIdle(); }, true);
+  ['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { if (armed) armIdle(); }, true)); // typing a nickname counts as activity
   addEventListener('resize', fit);
   addEventListener('contextmenu', e => e.preventDefault());
   document.querySelectorAll('[data-face]:not([data-t])').forEach(b => b.insertAdjacentHTML('afterbegin', faceIcon(+b.dataset.face)));

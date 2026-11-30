@@ -17,6 +17,7 @@
 #top10 li:first-child .rk { color: var(--pen); }
 #top10 i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); }
 #top10 b { font: 700 20px var(--mono); }
+#top10 .nm { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #top10 .empty { display: block; height: auto; padding-top: 22px; font: 400 24px var(--hand); color: var(--ink-2); }
 .start-side { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
 .lang { display: flex; gap: 10px; }
@@ -26,6 +27,12 @@
 .names button { min-width: 0; min-height: 76px; padding: 8px 18px; font-size: 26px; justify-content: flex-start; }
 .names i { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 3px solid var(--ink); }
 .ink-title { color: var(--ink) !important; text-shadow: none !important; }
+.nickrow { display: flex; gap: 12px; width: 100%; align-items: center; }
+.nickrow input { flex: 1; min-width: 0; height: 68px; padding: 0 20px; font: 600 26px var(--ui); color: var(--ink); background: #fff;
+  border: 3px solid var(--ink); border-radius: 14px; box-shadow: 0 4px 0 rgba(31,42,68,.22); }
+.nickrow input:focus { outline: 4px solid var(--yellow); outline-offset: 2px; }
+.nickrow button { min-width: 0; min-height: 68px; padding: 6px 30px; font-size: 26px; }
+#nickMsg { min-height: 26px; margin: 0; font: 700 20px var(--ui); color: var(--pen); }
 .menubar { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
 #menu .title { font-size: 44px; white-space: nowrap; }
 .start-side .huge { font-size: 38px; padding: 14px 36px; white-space: nowrap; }
@@ -57,6 +64,11 @@
     <p class="title ink-title" style="font-size:46px" data-t="pickName"></p>
     <p class="hint" style="font-size:20px" data-t="pickHint"></p>
     <div class="names" id="nameGrid"></div>
+    <div class="nickrow">
+      <input id="nick" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" onkeydown="if (event.key === 'Enter') useNick()">
+      <button class="go" onclick="useNick()" data-t="useNick"></button>
+    </div>
+    <p id="nickMsg"></p>
     <button onclick="showTitle()" data-t="back"></button>
   </section>
 
@@ -87,7 +99,7 @@ const GAMES = [
     lesson: { en: 'Chatbots write by predicting the next likely word, one word at a time.', ms: 'Chatbot menulis dengan meneka perkataan seterusnya yang paling mungkin, satu demi satu.' } },
   { file: 'share-or-shush.html', icon: 'shush', mins: 1, ready: true, color: '#5ef0b0',
     name: { en: 'Share or Shush?', ms: 'Kongsi atau Senyap?' },
-    blurb: { en: "What's safe to tell a chatbot?", ms: 'Apa yang selamat diberitahu kepada chatbot?' },
+    blurb: { en: "What's safe to tell a chatbot?", ms: 'Apa yang selamat dikongsi?' },
     lesson: { en: 'Never share passwords, addresses or private details with a chatbot.', ms: 'Jangan kongsi kata laluan, alamat atau maklumat peribadi dengan chatbot.' } },
   { file: 'wheres-the-ai.html', icon: 'search', mins: 1, ready: true, color: '#38e1ff',
     name: { en: "Where's the AI?", ms: 'Mana AI-nya?' },
@@ -98,16 +110,41 @@ const GAMES = [
     blurb: { en: 'See how apps learn what you like.', ms: 'Lihat cara aplikasi belajar kesukaan kamu.' },
     lesson: { en: 'Recommendation AI shows you more of what you click. Explore on purpose.', ms: 'AI cadangan menunjukkan lebih banyak apa yang kamu klik. Terokai dengan sengaja.' } },
 ];
+
+// Custom nicknames go on a public screen: letters, numbers and spaces only, 2-16 long, no rude words (EN + BM).
+// ponytail: word lists catch the common stuff, not every spelling; staff can still clear the board (Ctrl+Alt+L).
+const RUDE_PART = ['fuck', 'shit', 'bitch', 'whore', 'slut', 'penis', 'vagina', 'porn', 'asshole', 'bastard', 'nigger', 'nigga', 'nazi', 'hitler',
+  'babi', 'bodoh', 'puki', 'lancau', 'pantat', 'butoh', 'sundal', 'jalang', 'celaka', 'haramjadah', 'anjing', 'bangsat', 'kimak', 'cibai',
+  'lanjiao', 'pepek', 'keparat', 'bahlul', 'bengap', 'mampus', 'tolol', 'goblok', 'kontol', 'memek', 'ngentot', 'jubur'];
+const RUDE_WORD = ['ass', 'arse', 'sex', 'rape', 'fag', 'cum', 'tit', 'tits', 'cunt', 'dick', 'cock', 'pussy', 'boob', 'boobs', 'wank', 'wanker',
+  'kote', 'sial', 'butuh', 'burit', 'konek', 'pundek'];
+const LEET = { 0: 'o', 1: 'i', 3: 'e', 4: 'a', 5: 's', 7: 't', 8: 'b' };
+const squash = s => s.replace(/(.)\1+/g, '$1'); // "fuuuck" -> "fuck"
+const cleanNick = raw => String(raw).trim().replace(/\s+/g, ' ');
+function nickProblem(raw) { // '' = fine, else the STR key that says what's wrong
+  const s = cleanNick(raw), n = [...s].length;
+  if (n < 2) return 'nickShort';
+  if (n > 16 || !/^[\p{L}\p{N} ]+$/u.test(s)) return 'nickChars';
+  const low = s.toLowerCase().replace(/[0-9]/g, d => LEET[d] || d), joined = low.replace(/ /g, '');
+  const part = RUDE_PART.some(w => joined.includes(w) || (squash(w) === w && squash(joined).includes(w)));
+  const word = low.split(' ').some(w => RUDE_WORD.includes(w) || RUDE_WORD.includes(squash(w)));
+  return part || word ? 'nickBad' : '';
+}
+
 const STR = {
   en: { kicker: 'OPEN DAY // AI CLASS', title: 'Robo Academy', tagline: '7 quick games about AI. Can you outsmart a robot?',
         tapStart: 'Tap to start', top10: 'TOP 10 AI TRAINERS', empty: 'No scores yet. Be the first!',
-        pickName: 'Pick your robot name', pickHint: 'Your name goes on the leaderboard. No real names needed!', back: 'Back',
+        pickName: 'Pick your robot name', pickHint: 'Your name goes on the leaderboard. Use a nickname, not your real name!', back: 'Back',
+        nickPlaceholder: 'Or type your own nickname', useNick: 'Use it', nickShort: 'Nicknames need at least 2 letters.',
+        nickChars: 'Use up to 16 letters, numbers and spaces.', nickBad: "Let's pick a friendlier nickname!",
         menuTitle: 'Pick a game!', playingAs: 'Playing as {name} · {pts} points', guest: "No name picked, so points won't be saved.",
         pickNameBtn: 'Pick a name', aboutMin: 'ABOUT {n} MIN', resetAsk: 'Clear the whole leaderboard?',
         sayTitle: 'Welcome to Robo Academy! Tap START to play.', sayNames: 'Choose a fun robot name!', sayMenu: "Pick any game. I'll be your study buddy!" },
   ms: { kicker: 'HARI TERBUKA // KELAS AI', title: 'Akademi Robo', tagline: '7 permainan pantas tentang AI. Bolehkah kamu kalahkan robot?',
         tapStart: 'Sentuh untuk mula', top10: '10 JURULATIH AI TERBAIK', empty: 'Belum ada markah. Jadilah yang pertama!',
-        pickName: 'Pilih nama robot kamu', pickHint: 'Nama kamu akan masuk papan markah. Tak perlu nama sebenar!', back: 'Kembali',
+        pickName: 'Pilih nama robot kamu', pickHint: 'Nama kamu akan masuk papan markah. Guna nama samaran, bukan nama sebenar!', back: 'Kembali',
+        nickPlaceholder: 'Atau taip nama samaran sendiri', useNick: 'Guna', nickShort: 'Nama samaran perlu sekurang-kurangnya 2 huruf.',
+        nickChars: 'Guna hingga 16 huruf, nombor dan jarak.', nickBad: 'Jom pilih nama samaran yang lebih sopan!',
         menuTitle: 'Pilih permainan!', playingAs: 'Bermain sebagai {name} · {pts} mata', guest: 'Belum pilih nama, jadi mata tidak disimpan.',
         pickNameBtn: 'Pilih nama', aboutMin: '{n} MINIT', resetAsk: 'Padam seluruh papan markah?',
         sayTitle: 'Selamat datang ke Akademi Robo! Sentuh MULA untuk bermain.', sayNames: 'Pilih nama robot yang seronok!', sayMenu: 'Pilih mana-mana permainan. Saya kawan belajar kamu!' },
@@ -133,11 +170,12 @@ function drawLang() { $('langMs').classList.toggle('on', LANG === 'ms'); $('lang
 function drawTop() {
   const rows = boardRows(getBoard());
   $('top10').innerHTML = rows.length
-    ? rows.map((r, i) => `<li><span class="rk">${i + 1}.</span><i style="background:${r.color}"></i><span>${r.name}</span><b>${r.total}</b></li>`).join('')
+    ? rows.map((r, i) => `<li><span class="rk">${i + 1}.</span><i style="background:${r.color}"></i><span class="nm">${r.name}</span><b>${r.total}</b></li>`).join('')
     : `<li class="empty">${t('empty')}</li>`;
 }
 function drawNames() {
   $('nameGrid').innerHTML = NAMES.map((x, i) => `<button onclick="pickName(${i})"><i style="background:${x.c}"></i>${x.n}</button>`).join('');
+  $('nick').placeholder = t('nickPlaceholder');
 }
 // Bento menu: Train the Robot is the tall featured tile, the other six fill a 3 x 2 grid. Each game has its own colour.
 function drawMenu() {
@@ -165,11 +203,21 @@ function showTitle() {
   screen = 'title'; gen++; endSession(); disarmIdle();
   drawLang(); drawTop(); setRobo('happy'); say(t('sayTitle')); show('title');
 }
-function openNames() { screen = 'names'; drawNames(); setRobo('happy'); say(t('sayNames')); show('names'); armIdle(); }
-function pickName(i) {
-  const x = NAMES[i];
-  setPlayer({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: `${x.n} ${10 + Math.floor(Math.random() * 90)}`, color: x.c });
+function openNames() {
+  screen = 'names'; drawNames(); $('nick').value = ''; $('nickMsg').textContent = '';
+  setRobo('happy'); say(t('sayNames')); show('names'); armIdle();
+}
+// Every name gets a random 2-digit number, so two players called the same thing don't clash on the board.
+function startPlayer(name, color) {
+  setPlayer({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: `${name} ${10 + Math.floor(Math.random() * 90)}`, color });
   openMenu();
+}
+const pickName = i => startPlayer(NAMES[i].n, NAMES[i].c);
+function useNick() {
+  const why = nickProblem($('nick').value);
+  $('nickMsg').textContent = why ? t(why) : '';
+  if (why) { setRobo('oops'); return say(t(why)); }
+  startPlayer(cleanNick($('nick').value), NAMES[Math.floor(Math.random() * NAMES.length)].c);
 }
 function openMenu() { screen = 'menu'; gen++; drawMenu(); drawPlayer(); setRobo('happy'); say(t('sayMenu')); show('menu'); armIdle(); }
 </script>
