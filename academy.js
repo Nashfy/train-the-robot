@@ -30,10 +30,12 @@ const boardRows = (store, n = 10) => Object.values((store && store.players) || {
 const SHARED = {
   en: { arcade: 'Arcade', backToArcade: 'Back to arcade', playAgain: 'Play again', next: 'Next', seeScore: 'See my score',
         start: 'Start', f11: 'Press F11 for fullscreen.', finish: 'Finish', friendly: 'Friendly', grumpy: 'Grumpy',
-        plusPoints: '+{pts} points for {name}!', noPlayer: 'Pick a robot name on the start screen to save your points.' },
+        plusPoints: '+{pts} points for {name}!', noPlayer: 'Pick a robot name on the start screen to save your points.',
+        right: 'Right!', notQuite: 'Not quite!', gotOf: 'You got {n} of {total} right!' },
   ms: { arcade: 'Arked', backToArcade: 'Kembali ke arked', playAgain: 'Main lagi', next: 'Seterusnya', seeScore: 'Lihat markah saya',
         start: 'Mula', f11: 'Tekan F11 untuk skrin penuh.', finish: 'Selesai', friendly: 'Mesra', grumpy: 'Pemarah',
-        plusPoints: '+{pts} mata untuk {name}!', noPlayer: 'Pilih nama robot di skrin mula untuk simpan mata anda.' },
+        plusPoints: '+{pts} mata untuk {name}!', noPlayer: 'Pilih nama robot di skrin mula untuk simpan mata anda.',
+        right: 'Betul!', notQuite: 'Tak tepat!', gotOf: 'Anda betul {n} daripada {total}!' },
 };
 // --- end pure helpers ---
 

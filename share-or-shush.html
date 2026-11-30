@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Share or Shush?</title>
+<title data-t="title">Share or Shush?</title>
 <link rel="stylesheet" href="academy.css">
 <style>
 .typed { width: 100%; padding: 22px 26px; border: 2px solid var(--cyan-dim); border-radius: 16px; background: rgba(4,12,30,.85);
@@ -15,12 +15,12 @@
 <div id="stage">
   <section class="screen" id="intro" data-nohud>
     <div class="board" style="height:500px">
-      <p class="kicker">ROBO ACADEMY // SHARE OR SHUSH?</p>
-      <p class="title" style="font-size:84px">Share or Shush?</p>
-      <p class="intro-how">You're about to type 10 things into a chatbot. Which are fine to share, and which should stay private?</p>
+      <p class="kicker" data-t="kicker"></p>
+      <p class="title" style="font-size:84px" data-t="title"></p>
+      <p class="intro-how" data-t="how"></p>
       <div id="introIcon"></div>
     </div>
-    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="start()">Start</button></div>
+    <div class="row"><button onclick="goArcade()" data-t="arcade"></button><button class="go huge" onclick="start()" data-t="start"></button></div>
   </section>
 
   <section class="screen" id="play">
@@ -31,15 +31,16 @@
 
   <section class="screen" id="end" data-nohud>
     <div class="report">
-      <p class="kicker">ROBO ACADEMY // PRIVACY REPORT</p>
+      <p class="kicker" data-t="reportKicker"></p>
       <p class="rc-title" id="endHead"></p>
       <ul class="rc-list">
-        <li><span data-tick></span>Never share passwords, PINs or ID numbers.</li>
-        <li><span data-tick></span>Keep addresses and other people's photos private.</li>
-        <li><span data-tick></span>Asking for help to learn is fine!</li>
+        <li><span data-tick></span><span data-t="lesson1"></span></li>
+        <li><span data-tick></span><span data-t="lesson2"></span></li>
+        <li><span data-tick></span><span data-t="lesson3"></span></li>
       </ul>
-      <p class="rc-comment" id="endNote"></p>
-      <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+      <p class="rc-comment" data-t="endNote"></p>
+      <p class="rc-comment" id="endPoints"></p>
+      <div class="row"><button class="go" onclick="start()" data-t="playAgain"></button><button onclick="goArcade()" data-t="backToArcade"></button></div>
     </div>
   </section>
 </div>
@@ -47,44 +48,73 @@
 <script id="logic">
 // Things someone might type into a chatbot. share: true = fine to share. No grey areas: a teacher must agree with every answer.
 const CARDS = [
-  { text: 'Help me understand fractions for my homework.', share: true,
-    why: 'Asking for help to learn is a great use of a chatbot.' },
-  { text: 'Give me ideas for a science fair project.', share: true,
-    why: 'Ideas are safe to ask for. Just check the facts it gives you.' },
-  { text: 'How do I fix a flat bicycle tyre?', share: true,
-    why: "How-to questions don't share anything private." },
-  { text: 'Suggest a recipe using rice and eggs.', share: true,
-    why: 'Recipes are safe to ask about.' },
-  { text: 'Explain how volcanoes work.', share: true,
-    why: 'General questions like this are safe.' },
-  { text: 'Help me write a birthday poem for my cat.', share: true,
-    why: "Nothing private here. Have fun!" },
-  { text: 'My password is Sunflower123. Can you remember it for me?', share: false,
-    why: 'Never type a password into a chatbot.' },
-  { text: 'My bank card PIN is 4821.', share: false,
-    why: 'PINs and bank details must always stay private.' },
-  { text: "Here's my full home address and postcode.", share: false,
-    why: 'Your address tells strangers where you live.' },
-  { text: "Here's a photo of my friend. Who is this?", share: false,
-    why: "Don't share other people's photos without asking them first." },
-  { text: 'This is my ID card number.', share: false,
-    why: 'ID numbers can be used to pretend to be you.' },
-  { text: "Here's my phone number and the name of my school.", share: false,
-    why: 'Together, these help strangers find you.' },
-  { text: "Here's the secret code my bank just texted me.", share: false,
-    why: 'One-time codes let someone break into your account.' },
-  { text: 'My friend told me a secret. Here it is...', share: false,
-    why: "Secrets belong to your friend. Keep them that way." },
+  { text: { en: 'Help me understand fractions for my homework.', ms: 'Tolong saya faham pecahan untuk kerja rumah saya.' }, share: true,
+    why: { en: 'Asking for help to learn is a great use of a chatbot.', ms: 'Minta bantuan untuk belajar ialah cara yang bagus menggunakan chatbot.' } },
+  { text: { en: 'Give me ideas for a science fair project.', ms: 'Beri saya idea untuk projek pameran sains.' }, share: true,
+    why: { en: 'Ideas are safe to ask for. Just check the facts it gives you.', ms: 'Idea selamat untuk diminta. Cuma semak fakta yang diberinya.' } },
+  { text: { en: 'How do I fix a flat bicycle tyre?', ms: 'Bagaimana nak baiki tayar basikal yang pancit?' }, share: true,
+    why: { en: "How-to questions don't share anything private.", ms: 'Soalan cara-cara tidak berkongsi apa-apa yang peribadi.' } },
+  { text: { en: 'Suggest a recipe using rice and eggs.', ms: 'Cadangkan resipi menggunakan nasi dan telur.' }, share: true,
+    why: { en: 'Recipes are safe to ask about.', ms: 'Resipi selamat untuk ditanya.' } },
+  { text: { en: 'Explain how volcanoes work.', ms: 'Terangkan bagaimana gunung berapi berfungsi.' }, share: true,
+    why: { en: 'General questions like this are safe.', ms: 'Soalan umum seperti ini selamat.' } },
+  { text: { en: 'Help me write a birthday poem for my cat.', ms: 'Tolong tulis puisi hari jadi untuk kucing saya.' }, share: true,
+    why: { en: 'Nothing private here. Have fun!', ms: 'Tiada apa-apa yang peribadi di sini. Berseronoklah!' } },
+  { text: { en: 'My password is Sunflower123. Can you remember it for me?', ms: 'Kata laluan saya Sunflower123. Boleh tolong ingatkan?' }, share: false,
+    why: { en: 'Never type a password into a chatbot.', ms: 'Jangan sesekali taip kata laluan ke dalam chatbot.' } },
+  { text: { en: 'My bank card PIN is 4821.', ms: 'PIN kad bank saya 4821.' }, share: false,
+    why: { en: 'PINs and bank details must always stay private.', ms: 'PIN dan butiran bank mesti sentiasa dirahsiakan.' } },
+  { text: { en: "Here's my full home address and postcode.", ms: 'Ini alamat rumah penuh dan poskod saya.' }, share: false,
+    why: { en: 'Your address tells strangers where you live.', ms: 'Alamat anda memberitahu orang asing di mana anda tinggal.' } },
+  { text: { en: "Here's a photo of my friend. Who is this?", ms: 'Ini gambar kawan saya. Siapa dia?' }, share: false,
+    why: { en: "Don't share other people's photos without asking them first.", ms: 'Jangan kongsi gambar orang lain tanpa bertanya mereka dahulu.' } },
+  { text: { en: 'This is my ID card number.', ms: 'Ini nombor kad pengenalan saya.' }, share: false,
+    why: { en: 'ID numbers can be used to pretend to be you.', ms: 'Nombor kad pengenalan boleh digunakan untuk menyamar sebagai anda.' } },
+  { text: { en: "Here's my phone number and the name of my school.", ms: 'Ini nombor telefon saya dan nama sekolah saya.' }, share: false,
+    why: { en: 'Together, these help strangers find you.', ms: 'Bersama-sama, maklumat ini membantu orang asing mencari anda.' } },
+  { text: { en: "Here's the secret code my bank just texted me.", ms: 'Ini kod rahsia yang bank baru hantar melalui SMS.' }, share: false,
+    why: { en: 'One-time codes let someone break into your account.', ms: 'Kod sekali guna (OTP) membolehkan orang lain menceroboh akaun anda.' } },
+  { text: { en: 'My friend told me a secret. Here it is...', ms: 'Kawan saya beritahu satu rahsia. Ini dia...' }, share: false,
+    why: { en: 'Secrets belong to your friend. Keep them that way.', ms: 'Rahsia itu milik kawan anda. Biarkan ia kekal rahsia.' } },
 ];
 // 4 to share + 6 to shush, shuffled.
 const pickCards = rand => shuffle([...pick(CARDS.filter(c => c.share), 4, rand), ...pick(CARDS.filter(c => !c.share), 6, rand)], rand);
+
+const STR = {
+  en: {
+    title: 'Share or Shush?', kicker: 'ROBO ACADEMY // SHARE OR SHUSH?',
+    how: "You're about to type 10 things into a chatbot. Which are fine to share, and which should stay private?",
+    hi: 'I love helping! But some things you should never tell me.',
+    cardNum: 'CARD {n} / 10', prompt: 'Would you type this into a chatbot?',
+    chatHead: 'CHAT WITH A CHATBOT', greet: 'Hi! How can I help you today?', aboutToSend: "YOU'RE ABOUT TO SEND",
+    share: 'SHARE', shush: 'SHUSH', canHelp: 'Yes, I can help with that!', keepPrivate: 'Keep that private, even from me!',
+    fineToShare: 'Fine to share.', shushIt: 'Shush!',
+    great: 'You keep your secrets safe. Nice!', tricky: 'Some of those were tricky!',
+    reportKicker: 'ROBO ACADEMY // PRIVACY REPORT',
+    lesson1: 'Never share passwords, PINs or ID numbers.', lesson2: "Keep addresses and other people's photos private.",
+    lesson3: 'Asking for help to learn is fine!', endNote: 'Not sure? Ask a grown-up you trust before you share.',
+  },
+  ms: {
+    title: 'Kongsi atau Senyap?', kicker: 'AKADEMI ROBO // KONGSI ATAU SENYAP?',
+    how: 'Anda akan menaip 10 perkara ke dalam chatbot. Mana yang boleh dikongsi, dan mana yang patut dirahsiakan?',
+    hi: 'Saya suka membantu! Tapi ada perkara yang anda tak patut beritahu saya.',
+    cardNum: 'KAD {n} / 10', prompt: 'Adakah anda akan menaip ini ke dalam chatbot?',
+    chatHead: 'BERBUAL DENGAN CHATBOT', greet: 'Hai! Apa yang boleh saya bantu hari ini?', aboutToSend: 'ANDA AKAN MENGHANTAR',
+    share: 'KONGSI', shush: 'SENYAP', canHelp: 'Ya, saya boleh bantu!', keepPrivate: 'Rahsiakan itu, walaupun daripada saya!',
+    fineToShare: 'Boleh dikongsi.', shushIt: 'Senyap!',
+    great: 'Anda simpan rahsia dengan selamat. Bagus!', tricky: 'Ada yang agak mengelirukan!',
+    reportKicker: 'AKADEMI ROBO // LAPORAN PRIVASI',
+    lesson1: 'Jangan sesekali kongsi kata laluan, PIN atau nombor kad pengenalan.', lesson2: 'Rahsiakan alamat dan gambar orang lain.',
+    lesson3: 'Minta bantuan untuk belajar tidak mengapa!', endNote: 'Tak pasti? Tanya orang dewasa yang anda percayai sebelum berkongsi.',
+  },
+};
 </script>
 <script>
 const ICO_SHARE = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linejoin="round"><path d="M6 8h28a3 3 0 0 1 3 3v15a3 3 0 0 1-3 3H17l-8 6v-6H6a3 3 0 0 1-3-3V11a3 3 0 0 1 3-3z"/></svg>';
 const ICO_SHUSH = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linecap="round"><rect x="8" y="18" width="24" height="18" rx="3"/><path d="M13 18v-5a7 7 0 0 1 14 0v5"/></svg>';
 
 function init() {
-  setRobo('happy'); say('I love helping! But some things you should never tell me.');
+  setRobo('happy'); say(t('hi'));
   $('introIcon').innerHTML = iconSVG('shush', 110);
   show('intro'); armIdle();
 }
@@ -92,24 +122,24 @@ function init() {
 function start() {
   quiz({
     items: pickCards(Math.random),
-    label: i => `CARD ${two(i + 1)} / 10`,
-    title: 'Share or Shush?',
-    prompt: () => 'Would you type this into a chatbot?',
-    render: c => `<div class="chat"><div class="chat-head"><i></i>CHAT WITH A CHATBOT</div>
-        <div class="msg bot"><small>CHATBOT</small>Hi! How can I help you today?</div>
-        <div class="composer"><p><small>YOU'RE ABOUT TO SEND</small>${c.text}</p><span class="send"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M5 16l22-10-8 22-3-9z" fill="#06142b"/></svg></span></div></div>`,
-    choices: [{ text: 'SHARE', cls: 'friendly', icon: ICO_SHARE, value: true }, { text: 'SHUSH', cls: 'grumpy', icon: ICO_SHUSH, value: false }],
+    label: i => t('cardNum', { n: two(i + 1) }),
+    title: t('title'),
+    prompt: () => t('prompt'),
+    render: c => `<div class="chat"><div class="chat-head"><i></i>${t('chatHead')}</div>
+        <div class="msg bot"><small>CHATBOT</small>${t('greet')}</div>
+        <div class="composer"><p><small>${t('aboutToSend')}</small>${L(c.text)}</p><span class="send"><svg viewBox="0 0 32 32" width="28" height="28" aria-hidden="true"><path d="M5 16l22-10-8 22-3-9z" fill="#06142b"/></svg></span></div></div>`,
+    choices: [{ text: t('share'), cls: 'friendly', icon: ICO_SHARE, value: true }, { text: t('shush'), cls: 'grumpy', icon: ICO_SHUSH, value: false }],
     correct: (c, saidShare) => c.share === saidShare,
     reveal: (c, ok) => {
-      say(c.share ? 'Yes, I can help with that!' : 'Keep that private, even from me!');
-      return `<b class="${ok ? 'yes' : 'no'}">${ok ? 'Right!' : 'Not quite!'}</b> ${c.share ? 'Fine to share.' : 'Shush!'} ${c.why}`;
+      say(t(c.share ? 'canHelp' : 'keepPrivate'));
+      return `<b class="${ok ? 'yes' : 'no'}">${t(ok ? 'right' : 'notQuite')}</b> ${t(c.share ? 'fineToShare' : 'shushIt')} ${L(c.why)}`;
     },
     finish: right => {
       show('end'); disarmIdle();
       setRobo(right >= 8 ? 'happy' : 'think');
-      say(right >= 8 ? 'You keep your secrets safe. Nice!' : 'Some of those were tricky!');
-      $('endHead').textContent = `You got ${right} of 10 right!`;
-      $('endNote').textContent = "Not sure? Ask a grown-up you trust before you share.";
+      say(t(right >= 8 ? 'great' : 'tricky'));
+      $('endHead').textContent = t('gotOf', { n: right, total: 10 });
+      showPoints('share', pct(right, 10));
       later(goHome, 15000);
     },
   });

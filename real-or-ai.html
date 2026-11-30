@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Real or AI?</title>
+<title data-t="title">Real or AI?</title>
 <link rel="stylesheet" href="academy.css">
 <style>
 .photo { position: relative; width: 520px; height: 390px; border-radius: 14px; overflow: hidden; border: 2px solid var(--cyan-dim); background: rgba(4,12,30,.95); }
@@ -18,12 +18,12 @@
 <div id="stage">
   <section class="screen" id="intro" data-nohud>
     <div class="board" style="height:500px">
-      <p class="kicker">ROBO ACADEMY // REAL OR AI?</p>
-      <p class="title" style="font-size:88px">Real or AI?</p>
-      <p class="intro-how">10 pictures. Some are real photos, some were made by AI. Can you tell which is which?</p>
+      <p class="kicker" data-t="kicker"></p>
+      <p class="title" style="font-size:88px" data-t="title"></p>
+      <p class="intro-how" data-t="how"></p>
       <div id="introIcon"></div>
     </div>
-    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="start()">Start</button></div>
+    <div class="row"><button onclick="goArcade()" data-t="arcade"></button><button class="go huge" onclick="start()" data-t="start"></button></div>
   </section>
 
   <section class="screen" id="play">
@@ -34,15 +34,16 @@
 
   <section class="screen" id="end" data-nohud>
     <div class="report">
-      <p class="kicker">ROBO ACADEMY // PICTURE DETECTIVE REPORT</p>
+      <p class="kicker" data-t="reportKicker"></p>
       <p class="rc-title" id="endHead"></p>
       <ul class="rc-list">
-        <li><span data-tick></span>AI pictures can look real.</li>
-        <li><span data-tick></span>Look for clues, and check where a picture came from.</li>
+        <li><span data-tick></span><span data-t="lesson1"></span></li>
+        <li><span data-tick></span><span data-t="lesson2"></span></li>
       </ul>
-      <p class="rc-comment">Some AI pictures are almost impossible to spot. That's why checking where a picture came from matters.</p>
+      <p class="rc-comment" data-t="endNote"></p>
+      <p class="rc-comment" id="endPoints"></p>
       <p class="credits" id="credits"></p>
-      <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+      <div class="row"><button class="go" onclick="start()" data-t="playAgain"></button><button onclick="goArcade()" data-t="backToArcade"></button></div>
     </div>
   </section>
 </div>
@@ -50,42 +51,82 @@
 <script id="logic">
 // All images from Pixabay (free Content License). ai: true only where Pixabay labels the image "AI generated"
 // (and uploaded 2023+). Clues describe only what is actually visible in each picture.
-const NO_CLUE = "No visible clue: this one fools most people. That's why you check where a picture came from.";
+const NO_CLUE = { en: "No visible clue: this one fools most people. That's why you check where a picture came from.",
+  ms: 'Tiada petunjuk yang jelas: yang ini memperdaya ramai orang. Sebab itu anda perlu semak dari mana gambar itu datang.' };
 const IMAGES = [
   { file: 'img/cat-1.jpg', ai: false, credit: 'pfreedom / Pixabay',
-    clue: 'Real photo. The shadows and the slightly messy fur look natural.' },
+    clue: { en: 'Real photo. The shadows and the slightly messy fur look natural.',
+            ms: 'Foto asli. Bayang-bayang dan bulu yang sedikit kusut nampak semula jadi.' } },
   { file: 'img/cat-2.jpg', ai: true, credit: 'tylijura / Pixabay',
-    clue: "It's not a photo at all: AI made these brush strokes. AI can copy painting styles too." },
+    clue: { en: "It's not a photo at all: AI made these brush strokes. AI can copy painting styles too.",
+            ms: 'Ini bukan foto langsung: AI yang membuat calitan berus ini. AI juga boleh meniru gaya lukisan.' } },
   { file: 'img/rice-1.jpg', ai: true, credit: 'mahbub04047 / Pixabay', clue: NO_CLUE },
   { file: 'img/rice-2.jpg', ai: false, credit: 'takedahrs / Pixabay',
-    clue: 'Real photo. The grains are uneven and messy, like real food.' },
+    clue: { en: 'Real photo. The grains are uneven and messy, like real food.',
+            ms: 'Foto asli. Butir nasinya tidak sekata dan bersepah, seperti makanan sebenar.' } },
   { file: 'img/coffee-1.jpg', ai: false, credit: 'engin_akyurt / Pixabay',
-    clue: "Real photo. The pen, the notebook's spiral and its lines all look right." },
+    clue: { en: "Real photo. The pen, the notebook's spiral and its lines all look right.",
+            ms: 'Foto asli. Pen, lingkaran buku nota dan garisannya semua nampak betul.' } },
   { file: 'img/coffee-2.png', ai: true, pos: '50% 75%', credit: 'jenskuvain / Pixabay',
-    clue: 'Look at the spoon: it is a strange, flat shape. AI often gets small objects wrong.' },
+    clue: { en: 'Look at the spoon: it is a strange, flat shape. AI often gets small objects wrong.',
+            ms: 'Lihat sudu itu: bentuknya pelik dan leper. AI selalu tersilap pada objek kecil.' } },
   { file: 'img/street-1.jpg', ai: true, pos: '50% 70%', credit: 'pixellabs / Pixabay',
-    clue: 'Look at the top right: the buildings fade into the sky like a ghost.' },
+    clue: { en: 'Look at the top right: the buildings fade into the sky like a ghost.',
+            ms: 'Lihat di bahagian atas kanan: bangunan-bangunan pudar ke langit seperti hantu.' } },
   { file: 'img/street-3.jpg', ai: false, credit: 'maries_photos / Pixabay',
-    clue: "Real photo. Look at the shop signs: they're real, readable letters." },
+    clue: { en: "Real photo. Look at the shop signs: they're real, readable letters.",
+            ms: 'Foto asli. Lihat papan tanda kedai: hurufnya sebenar dan boleh dibaca.' } },
   { file: 'img/books-1.jpg', ai: false, credit: 'garten-gg / Pixabay',
-    clue: 'Real photo. The worn, scratched spines are full of real detail.' },
+    clue: { en: 'Real photo. The worn, scratched spines are full of real detail.',
+            ms: 'Foto asli. Tulang buku yang lusuh dan bercalar penuh dengan butiran sebenar.' } },
   { file: 'img/books-2.jpg', ai: true, credit: 'aristal / Pixabay',
-    clue: "Look at the open book: the 'writing' is just grey squiggles, not real words." },
+    clue: { en: "Look at the open book: the 'writing' is just grey squiggles, not real words.",
+            ms: "Lihat buku yang terbuka: 'tulisan'nya cuma conteng kelabu, bukan perkataan sebenar." } },
   { file: 'img/lake-1.jpg', ai: true, credit: 'naturevide / Pixabay', clue: NO_CLUE },
   { file: 'img/lake-3.jpg', ai: false, credit: 'petrabernecker / Pixabay',
-    clue: 'Real photo. The pebbles, the scruffy plants and the soft morning haze all look natural.' },
+    clue: { en: 'Real photo. The pebbles, the scruffy plants and the soft morning haze all look natural.',
+            ms: 'Foto asli. Batu kerikil, tumbuhan yang tidak terurus dan kabus pagi yang lembut semuanya nampak semula jadi.' } },
 ];
 // 5 AI + 5 real, shuffled.
 const pickRounds = rand => shuffle([...pick(IMAGES.filter(x => x.ai), 5, rand), ...pick(IMAGES.filter(x => !x.ai), 5, rand)], rand);
+
+const STR = {
+  en: {
+    title: 'Real or AI?', kicker: 'ROBO ACADEMY // REAL OR AI?',
+    how: '10 pictures. Some are real photos, some were made by AI. Can you tell which is which?',
+    hi: 'Some pictures are real, some were made by AI. Can you spot them?',
+    credits: 'Pictures from Pixabay (free licence): {who}.',
+    picNum: 'PICTURE {n} / 10  ·  STREAK {s}', prompt: 'Real photo, or made by AI?', missing: 'Picture missing',
+    real: 'REAL', ai: 'AI', wasAI: 'That one was made by AI!', wasReal: "That's a real photo!",
+    isAI: "It's AI-made.", isReal: "It's a real photo.",
+    great: 'Wow, sharp eyes!', tricky: 'AI pictures are getting really hard to spot!',
+    reportKicker: 'ROBO ACADEMY // PICTURE DETECTIVE REPORT',
+    lesson1: 'AI pictures can look real.', lesson2: 'Look for clues, and check where a picture came from.',
+    endNote: "Some AI pictures are almost impossible to spot. That's why checking where a picture came from matters.",
+  },
+  ms: {
+    title: 'Asli atau AI?', kicker: 'AKADEMI ROBO // ASLI ATAU AI?',
+    how: '10 gambar. Ada foto asli, ada yang dibuat oleh AI. Bolehkah anda bezakan?',
+    hi: 'Ada gambar yang asli, ada yang dibuat oleh AI. Bolehkah anda kenal pasti?',
+    credits: 'Gambar daripada Pixabay (lesen percuma): {who}.',
+    picNum: 'GAMBAR {n} / 10  ·  BERTURUT {s}', prompt: 'Foto asli, atau dibuat oleh AI?', missing: 'Gambar tiada',
+    real: 'ASLI', ai: 'AI', wasAI: 'Yang itu dibuat oleh AI!', wasReal: 'Itu foto asli!',
+    isAI: 'Ia buatan AI.', isReal: 'Ia foto asli.',
+    great: 'Wah, mata yang tajam!', tricky: 'Gambar AI semakin susah dikesan!',
+    reportKicker: 'AKADEMI ROBO // LAPORAN DETEKTIF GAMBAR',
+    lesson1: 'Gambar AI boleh nampak seperti asli.', lesson2: 'Cari petunjuk, dan semak dari mana gambar itu datang.',
+    endNote: 'Sesetengah gambar AI hampir mustahil dikesan. Sebab itu penting untuk menyemak asal usul gambar.',
+  },
+};
 </script>
 <script>
 const ICO_REAL = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linejoin="round"><rect x="4" y="11" width="32" height="22" rx="4"/><path d="M14 11l3-5h6l3 5"/><circle cx="20" cy="22" r="6"/></svg>';
 const ICO_AI = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="#06142b" stroke-width="4" stroke-linejoin="round"><rect x="8" y="12" width="24" height="20" rx="5"/><path d="M20 12V6"/><circle cx="20" cy="5" r="2"/><path d="M15 21h.5M25 21h.5M15 27h10"/></svg>';
 
 function init() {
-  setRobo('happy'); say('Some pictures are real, some were made by AI. Can you spot them?');
+  setRobo('happy'); say(t('hi'));
   $('introIcon').innerHTML = iconSVG('photo', 110);
-  $('credits').textContent = 'Pictures from Pixabay (free licence): ' + IMAGES.map(x => x.credit.replace(' / Pixabay', '')).join(', ') + '.';
+  $('credits').textContent = t('credits', { who: IMAGES.map(x => x.credit.replace(' / Pixabay', '')).join(', ') });
   IMAGES.forEach(x => { new Image().src = x.file; }); // preload so pictures appear instantly
   show('intro'); armIdle();
 }
@@ -94,22 +135,23 @@ function start() {
   let streak = 0;
   quiz({
     items: pickRounds(Math.random),
-    label: i => `PICTURE ${two(i + 1)} / 10  ·  STREAK ${streak}`,
-    title: 'Real or AI?',
-    prompt: () => 'Real photo, or made by AI?',
-    render: x => `<div class="photo"><img src="${x.file}" style="object-position:${x.pos || '50% 50%'}" alt="" onerror="this.parentNode.classList.add('missing')"><span>Picture missing</span></div>`,
-    choices: [{ text: 'REAL', cls: 'friendly', icon: ICO_REAL, value: false }, { text: 'AI', cls: 'grumpy', icon: ICO_AI, value: true }],
+    label: i => t('picNum', { n: two(i + 1), s: streak }),
+    title: t('title'),
+    prompt: () => t('prompt'),
+    render: x => `<div class="photo"><img src="${x.file}" style="object-position:${x.pos || '50% 50%'}" alt="" onerror="this.parentNode.classList.add('missing')"><span>${t('missing')}</span></div>`,
+    choices: [{ text: t('real'), cls: 'friendly', icon: ICO_REAL, value: false }, { text: t('ai'), cls: 'grumpy', icon: ICO_AI, value: true }],
     correct: (x, saidAI) => x.ai === saidAI,
     onScore: ok => { streak = ok ? streak + 1 : 0; },
     reveal: (x, ok) => {
-      say(x.ai ? 'That one was made by AI!' : "That's a real photo!");
-      return `<b class="${ok ? 'yes' : 'no'}">${ok ? 'Right!' : 'Not quite!'}</b> It's ${x.ai ? 'AI-made' : 'a real photo'}. ${x.clue}`;
+      say(t(x.ai ? 'wasAI' : 'wasReal'));
+      return `<b class="${ok ? 'yes' : 'no'}">${t(ok ? 'right' : 'notQuite')}</b> ${t(x.ai ? 'isAI' : 'isReal')} ${L(x.clue)}`;
     },
     finish: right => {
       show('end'); disarmIdle();
       setRobo(right >= 8 ? 'happy' : 'think');
-      say(right >= 8 ? 'Wow, sharp eyes!' : 'AI pictures are getting really hard to spot!');
-      $('endHead').textContent = `You got ${right} of 10 right!`;
+      say(t(right >= 8 ? 'great' : 'tricky'));
+      $('endHead').textContent = t('gotOf', { n: right, total: 10 });
+      showPoints('real', pct(right, 10));
       later(goHome, 15000);
     },
   });

@@ -3,19 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Fact or Robo-fib?</title>
+<title data-t="title">Fact or Robo-fib?</title>
 <link rel="stylesheet" href="academy.css">
 </head>
 <body>
 <div id="stage">
   <section class="screen" id="intro" data-nohud>
     <div class="board" style="height:500px">
-      <p class="kicker">ROBO ACADEMY // FACT OR ROBO-FIB?</p>
-      <p class="title" style="font-size:80px">Fact or Robo-fib?</p>
-      <p class="intro-how">Robo answers 8 questions and always sounds sure. Some answers are made up. Can you catch the fibs?</p>
+      <p class="kicker" data-t="kicker"></p>
+      <p class="title" style="font-size:80px" data-t="title"></p>
+      <p class="intro-how" data-t="how"></p>
       <div id="introIcon"></div>
     </div>
-    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="start()">Start</button></div>
+    <div class="row"><button onclick="goArcade()" data-t="arcade"></button><button class="go huge" onclick="start()" data-t="start"></button></div>
   </section>
 
   <section class="screen" id="play">
@@ -26,64 +26,114 @@
 
   <section class="screen" id="end" data-nohud>
     <div class="report">
-      <p class="kicker">ROBO ACADEMY // FACT CHECK REPORT</p>
+      <p class="kicker" data-t="reportKicker"></p>
       <p class="rc-title" id="endHead"></p>
       <ul class="rc-list">
-        <li><span data-tick></span>AI can sound sure and still be wrong.</li>
-        <li><span data-tick></span>Check another source before you believe it.</li>
+        <li><span data-tick></span><span data-t="lesson1"></span></li>
+        <li><span data-tick></span><span data-t="lesson2"></span></li>
       </ul>
-      <p class="rc-comment" id="endNote"></p>
-      <div class="row"><button class="go" onclick="start()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+      <p class="rc-comment" data-t="endNote"></p>
+      <p class="rc-comment" id="endPoints"></p>
+      <div class="row"><button class="go" onclick="start()" data-t="playAgain"></button><button onclick="goArcade()" data-t="backToArcade"></button></div>
     </div>
   </section>
 </div>
 <script src="academy.js"></script>
 <script id="logic">
 // Robo's answers. fact: true = Robo's answer is correct. conf = how sure Robo sounds (85-99), on facts AND fibs.
-// Every "why" must be easy to check in a school book or encyclopedia.
+// Every "why" must be easy to check in a school book or encyclopedia, in both languages.
 const FACTS = [
-  { q: 'How many hearts does an octopus have?', a: 'Three hearts.', fact: true, conf: 91,
-    why: 'Two hearts pump blood to the gills and one pumps it around the body.' },
-  { q: 'What is the biggest planet in our solar system?', a: 'Jupiter.', fact: true, conf: 97,
-    why: 'Jupiter is the biggest planet. More than 1,000 Earths could fit inside it.' },
-  { q: 'What gas do plants take in to make their food?', a: 'Carbon dioxide.', fact: true, conf: 94,
-    why: 'Plants use carbon dioxide, water and sunlight to make sugar.' },
-  { q: 'How many bones does an adult human have?', a: '206 bones.', fact: true, conf: 89,
-    why: 'Adults have 206. Babies have more, and some join together as they grow.' },
-  { q: 'At what temperature does water boil at sea level?', a: '100 degrees Celsius.', fact: true, conf: 98,
-    why: 'At sea level, water boils at 100 °C.' },
-  { q: 'Which star is closest to Earth?', a: 'The Sun.', fact: true, conf: 86,
-    why: 'The Sun is a star, and it is the closest one to us.' },
-  { q: 'What is the hardest natural material?', a: 'Diamond.', fact: true, conf: 93,
-    why: 'Diamond is the hardest natural material we know of.' },
-  { q: 'How long does sunlight take to reach Earth?', a: 'About 8 minutes.', fact: true, conf: 88,
-    why: 'Sunlight takes about 8 minutes and 20 seconds to reach us.' },
-  { q: 'What is the capital city of Australia?', a: 'Sydney.', fact: false, conf: 96,
-    why: 'The capital of Australia is Canberra, not Sydney.' },
-  { q: 'How many legs does a spider have?', a: 'Six legs.', fact: false, conf: 95,
-    why: 'Spiders have eight legs. Insects are the ones with six.' },
-  { q: 'Which planet is closest to the Sun?', a: 'Venus.', fact: false, conf: 92,
-    why: 'Mercury is closest to the Sun. Venus is second.' },
-  { q: 'Can you see the Great Wall of China from the Moon?', a: 'Yes, easily, with your own eyes.', fact: false, conf: 90,
-    why: 'The wall is far too narrow to see from the Moon with your eyes.' },
-  { q: 'What is the largest ocean on Earth?', a: 'The Atlantic Ocean.', fact: false, conf: 94,
-    why: 'The Pacific is the largest ocean. The Atlantic is second.' },
-  { q: 'What is the tallest mountain above sea level?', a: 'K2.', fact: false, conf: 87,
-    why: 'Mount Everest is the tallest above sea level. K2 is second.' },
-  { q: 'How many minutes are in one day?', a: '1,200 minutes.', fact: false, conf: 99,
-    why: 'A day has 1,440 minutes: 24 hours times 60.' },
-  { q: "What colour is a polar bear's skin?", a: 'White, like its fur.', fact: false, conf: 93,
-    why: 'Its skin is black. The fur only looks white.' },
+  { q: { en: 'How many hearts does an octopus have?', ms: 'Berapakah bilangan jantung sotong kurita?' },
+    a: { en: 'Three hearts.', ms: 'Tiga jantung.' }, fact: true, conf: 91,
+    why: { en: 'Two hearts pump blood to the gills and one pumps it around the body.',
+           ms: 'Dua jantung mengepam darah ke insang dan satu lagi mengepam darah ke seluruh badan.' } },
+  { q: { en: 'What is the biggest planet in our solar system?', ms: 'Apakah planet terbesar dalam sistem suria kita?' },
+    a: { en: 'Jupiter.', ms: 'Musytari.' }, fact: true, conf: 97,
+    why: { en: 'Jupiter is the biggest planet. More than 1,000 Earths could fit inside it.',
+           ms: 'Musytari ialah planet terbesar. Lebih 1,000 Bumi boleh muat di dalamnya.' } },
+  { q: { en: 'What gas do plants take in to make their food?', ms: 'Gas apakah yang diambil oleh tumbuhan untuk membuat makanan?' },
+    a: { en: 'Carbon dioxide.', ms: 'Karbon dioksida.' }, fact: true, conf: 94,
+    why: { en: 'Plants use carbon dioxide, water and sunlight to make sugar.',
+           ms: 'Tumbuhan menggunakan karbon dioksida, air dan cahaya matahari untuk membuat gula.' } },
+  { q: { en: 'How many bones does an adult human have?', ms: 'Berapakah bilangan tulang manusia dewasa?' },
+    a: { en: '206 bones.', ms: '206 tulang.' }, fact: true, conf: 89,
+    why: { en: 'Adults have 206. Babies have more, and some join together as they grow.',
+           ms: 'Orang dewasa ada 206. Bayi ada lebih banyak, dan sesetengahnya bercantum apabila membesar.' } },
+  { q: { en: 'At what temperature does water boil at sea level?', ms: 'Pada suhu berapakah air mendidih di aras laut?' },
+    a: { en: '100 degrees Celsius.', ms: '100 darjah Celsius.' }, fact: true, conf: 98,
+    why: { en: 'At sea level, water boils at 100 °C.', ms: 'Di aras laut, air mendidih pada 100 °C.' } },
+  { q: { en: 'Which star is closest to Earth?', ms: 'Bintang manakah yang paling dekat dengan Bumi?' },
+    a: { en: 'The Sun.', ms: 'Matahari.' }, fact: true, conf: 86,
+    why: { en: 'The Sun is a star, and it is the closest one to us.', ms: 'Matahari ialah sebuah bintang, dan ia yang paling dekat dengan kita.' } },
+  { q: { en: 'What is the hardest natural material?', ms: 'Apakah bahan semula jadi yang paling keras?' },
+    a: { en: 'Diamond.', ms: 'Berlian.' }, fact: true, conf: 93,
+    why: { en: 'Diamond is the hardest natural material we know of.', ms: 'Berlian ialah bahan semula jadi paling keras yang kita tahu.' } },
+  { q: { en: 'How long does sunlight take to reach Earth?', ms: 'Berapa lama cahaya matahari mengambil masa untuk sampai ke Bumi?' },
+    a: { en: 'About 8 minutes.', ms: 'Kira-kira 8 minit.' }, fact: true, conf: 88,
+    why: { en: 'Sunlight takes about 8 minutes and 20 seconds to reach us.',
+           ms: 'Cahaya matahari mengambil masa kira-kira 8 minit 20 saat untuk sampai kepada kita.' } },
+  { q: { en: 'What is the capital city of Australia?', ms: 'Apakah ibu negara Australia?' },
+    a: { en: 'Sydney.', ms: 'Sydney.' }, fact: false, conf: 96,
+    why: { en: 'The capital of Australia is Canberra, not Sydney.', ms: 'Ibu negara Australia ialah Canberra, bukan Sydney.' } },
+  { q: { en: 'How many legs does a spider have?', ms: 'Berapa banyak kaki labah-labah?' },
+    a: { en: 'Six legs.', ms: 'Enam kaki.' }, fact: false, conf: 95,
+    why: { en: 'Spiders have eight legs. Insects are the ones with six.', ms: 'Labah-labah ada lapan kaki. Serangga yang ada enam.' } },
+  { q: { en: 'Which planet is closest to the Sun?', ms: 'Planet manakah yang paling dekat dengan Matahari?' },
+    a: { en: 'Venus.', ms: 'Zuhrah.' }, fact: false, conf: 92,
+    why: { en: 'Mercury is closest to the Sun. Venus is second.', ms: 'Utarid paling dekat dengan Matahari. Zuhrah di tempat kedua.' } },
+  { q: { en: 'Can you see the Great Wall of China from the Moon?', ms: 'Bolehkah Tembok Besar China dilihat dari Bulan?' },
+    a: { en: 'Yes, easily, with your own eyes.', ms: 'Ya, dengan mudah, dengan mata kasar.' }, fact: false, conf: 90,
+    why: { en: 'The wall is far too narrow to see from the Moon with your eyes.',
+           ms: 'Tembok itu terlalu sempit untuk dilihat dari Bulan dengan mata kasar.' } },
+  { q: { en: 'What is the largest ocean on Earth?', ms: 'Apakah lautan terbesar di Bumi?' },
+    a: { en: 'The Atlantic Ocean.', ms: 'Lautan Atlantik.' }, fact: false, conf: 94,
+    why: { en: 'The Pacific is the largest ocean. The Atlantic is second.', ms: 'Lautan Pasifik ialah yang terbesar. Atlantik di tempat kedua.' } },
+  { q: { en: 'What is the tallest mountain above sea level?', ms: 'Apakah gunung tertinggi dari aras laut?' },
+    a: { en: 'K2.', ms: 'K2.' }, fact: false, conf: 87,
+    why: { en: 'Mount Everest is the tallest above sea level. K2 is second.', ms: 'Gunung Everest paling tinggi dari aras laut. K2 di tempat kedua.' } },
+  { q: { en: 'How many minutes are in one day?', ms: 'Berapa minit dalam sehari?' },
+    a: { en: '1,200 minutes.', ms: '1,200 minit.' }, fact: false, conf: 99,
+    why: { en: 'A day has 1,440 minutes: 24 hours times 60.', ms: 'Sehari ada 1,440 minit: 24 jam darab 60.' } },
+  { q: { en: "What colour is a polar bear's skin?", ms: 'Apakah warna kulit beruang kutub?' },
+    a: { en: 'White, like its fur.', ms: 'Putih, sama seperti bulunya.' }, fact: false, conf: 93,
+    why: { en: 'Its skin is black. The fur only looks white.', ms: 'Kulitnya hitam. Bulunya cuma nampak putih.' } },
 ];
 // 4 facts + 4 fibs, shuffled.
 const pickRound = rand => shuffle([...pick(FACTS.filter(f => f.fact), 4, rand), ...pick(FACTS.filter(f => !f.fact), 4, rand)], rand);
+
+const STR = {
+  en: {
+    title: 'Fact or Robo-fib?', kicker: 'ROBO ACADEMY // FACT OR ROBO-FIB?',
+    how: 'Robo answers 8 questions and always sounds sure. Some answers are made up. Can you catch the fibs?',
+    hi: 'Ask me anything! I always sound sure... but am I always right?',
+    qNum: 'QUESTION {n} / 08', prompt: "Here's my answer. Is it a fact or a fib?",
+    chatHead: 'CHAT WITH ROBO', you: 'YOU', roboIs: 'Robo is', sure: '{n}% sure', fact: 'FACT', fib: 'FIB',
+    wasReal: 'That one was real!', madeUp: 'Oops. I made that up, and I sounded so sure!', itsA: "It's a {kind}.",
+    great: "You're a great fact checker!", tricky: 'Tricky, right? I sound sure even when I am wrong.',
+    reportKicker: 'ROBO ACADEMY // FACT CHECK REPORT',
+    lesson1: 'AI can sound sure and still be wrong.', lesson2: 'Check another source before you believe it.',
+    endNote: 'Real chatbots can make things up too. Always check a trusted source.',
+  },
+  ms: {
+    title: 'Fakta atau Auta Robo?', kicker: 'AKADEMI ROBO // FAKTA ATAU AUTA ROBO?',
+    how: 'Robo menjawab 8 soalan dan sentiasa kedengaran yakin. Ada jawapan yang direka. Bolehkah anda tangkap autanya?',
+    hi: 'Tanyalah apa sahaja! Saya sentiasa yakin... tapi adakah saya sentiasa betul?',
+    qNum: 'SOALAN {n} / 08', prompt: 'Ini jawapan saya. Fakta atau auta?',
+    chatHead: 'BERBUAL DENGAN ROBO', you: 'ANDA', roboIs: 'Robo', sure: '{n}% yakin', fact: 'FAKTA', fib: 'AUTA',
+    wasReal: 'Yang itu memang betul!', madeUp: 'Alamak. Saya reka jawapan itu, dan saya kedengaran sangat yakin!', itsA: 'Itu {kind}.',
+    great: 'Anda penyemak fakta yang hebat!', tricky: 'Susah, kan? Saya kedengaran yakin walaupun saya salah.',
+    reportKicker: 'AKADEMI ROBO // LAPORAN SEMAK FAKTA',
+    lesson1: 'AI boleh kedengaran yakin tetapi masih salah.', lesson2: 'Semak sumber lain sebelum mempercayainya.',
+    endNote: 'Chatbot sebenar juga boleh mereka-reka jawapan. Sentiasa semak sumber yang dipercayai.',
+  },
+};
 </script>
 <script>
 const ICO_OK = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M7 21 L16 30 L34 8" fill="none" stroke="#06142b" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const ICO_NO = '<svg class="btn-ico" viewBox="0 0 40 40" aria-hidden="true"><path d="M9 9 L31 31 M31 9 L9 31" stroke="#06142b" stroke-width="6" stroke-linecap="round"/></svg>';
 
 function init() {
-  setRobo('happy'); say("Ask me anything! I always sound sure... but am I always right?");
+  setRobo('happy'); say(t('hi'));
   $('introIcon').innerHTML = iconSVG('fib', 110);
   show('intro'); armIdle();
 }
@@ -91,27 +141,27 @@ function init() {
 function start() {
   quiz({
     items: pickRound(Math.random),
-    label: i => `QUESTION ${two(i + 1)} / 08`,
-    title: 'Fact or Robo-fib?',
-    prompt: () => "Here's my answer. Is it a fact or a fib?",
+    label: i => t('qNum', { n: two(i + 1) }),
+    title: t('title'),
+    prompt: () => t('prompt'),
     render: f => `<div class="chat">
-        <div class="chat-head"><i></i>CHAT WITH ROBO</div>
-        <div class="msg me"><small>YOU</small>${f.q}</div>
-        <div class="msg bot"><small>ROBO</small><b>${f.a}</b></div>
-        <div class="meter"><span class="txt">Robo is</span><div class="gauge"><div class="fill" style="width:${f.conf}%"></div></div><span class="txt">${f.conf}% sure</span></div>
+        <div class="chat-head"><i></i>${t('chatHead')}</div>
+        <div class="msg me"><small>${t('you')}</small>${L(f.q)}</div>
+        <div class="msg bot"><small>ROBO</small><b>${L(f.a)}</b></div>
+        <div class="meter"><span class="txt">${t('roboIs')}</span><div class="gauge"><div class="fill" style="width:${f.conf}%"></div></div><span class="txt">${t('sure', { n: f.conf })}</span></div>
       </div>`,
-    choices: [{ text: 'FACT', cls: 'friendly', icon: ICO_OK, value: true }, { text: 'FIB', cls: 'grumpy', icon: ICO_NO, value: false }],
+    choices: [{ text: t('fact'), cls: 'friendly', icon: ICO_OK, value: true }, { text: t('fib'), cls: 'grumpy', icon: ICO_NO, value: false }],
     correct: (f, saidFact) => f.fact === saidFact,
     reveal: (f, ok) => {
-      say(f.fact ? 'That one was real!' : 'Oops. I made that up, and I sounded so sure!');
-      return `<b class="${ok ? 'yes' : 'no'}">${ok ? 'You got it!' : 'Not quite!'}</b> It's a ${f.fact ? 'FACT' : 'FIB'}. ${f.why}`;
+      say(t(f.fact ? 'wasReal' : 'madeUp'));
+      return `<b class="${ok ? 'yes' : 'no'}">${t(ok ? 'right' : 'notQuite')}</b> ${t('itsA', { kind: t(f.fact ? 'fact' : 'fib') })} ${L(f.why)}`;
     },
     finish: right => {
       show('end'); disarmIdle();
       setRobo(right >= 6 ? 'happy' : 'think');
-      say(right >= 6 ? "You're a great fact checker!" : 'Tricky, right? I sound sure even when I am wrong.');
-      $('endHead').textContent = `You got ${right} of 8 right!`;
-      $('endNote').textContent = 'Real chatbots can make things up too. Always check a trusted source.';
+      say(t(right >= 6 ? 'great' : 'tricky'));
+      $('endHead').textContent = t('gotOf', { n: right, total: 8 });
+      showPoints('fact', pct(right, 8));
       later(goHome, 15000);
     },
   });
