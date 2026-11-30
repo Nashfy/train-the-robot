@@ -67,6 +67,17 @@ const READY = A.GAMES.filter(g => g.ready).map(g => g.file);
   assert(/--board:/.test(css) && /Segoe Print/.test(css), 'Robo\'s Classroom theme (chalkboard + chalk font)');
 }
 
+// --- translated pages: STR in both languages, and every key the page asks for exists ---
+{
+  const SH = vm.runInNewContext(PURE + '\n;SHARED');
+  for (const f of ['index.html', ...READY].filter(f => /const STR = /.test(read(f)))) {
+    const S = logic(f, ['STR']).STR, src = read(f);
+    langParity(S, `${f} STR`);
+    const keys = [...src.matchAll(/data-t="(\w+)"/g), ...src.matchAll(/\bt\(\s*'(\w+)'\s*[,)]/g)].map(m => m[1]);
+    keys.forEach(k => assert(k in S.en || k in SH.en, `${f}: missing STR key "${k}"`));
+  }
+}
+
 // --- every page: scripts parse, nothing external, no emoji ---
 for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   const s = read(f);
@@ -84,7 +95,7 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
 // --- train-the-robot.html ---
 {
   const L = logic('train-the-robot.html', ['truth', 'train', 'score', 'makeRound1', 'ROUND2_TRAIN', 'ROUND2_TEST',
-    'ROUND3_CARDS', 'ROUND3_GOOD', 'round1Note', 'round3Hint', 'ROUND4_TRAIN', 'ROUND4_TEST']);
+    'ROUND3_CARDS', 'ROUND3_GOOD', 'round1Note', 'round3Hint', 'ROUND4_TRAIN', 'ROUND4_TEST', 'STR']);
   const lab = xs => xs.map(x => [x, L.truth(x)]);
   const guess = (p, x) => (p(x) >= 0.5 ? 0 : 1);
 
@@ -117,13 +128,14 @@ for (const f of ['index.html', ...READY, 'academy.js', 'academy.css']) {
   // Round 1 note: keyed on the player's labels, not the score
   const t = L.makeRound1(rand).teach;
   assert.equal(L.round1Note(t, t.map(L.truth)), '');
-  assert.equal(L.round1Note(t, t.map((x, i) => i ? L.truth(x) : 1 - L.truth(x))), 'Robo copies whatever you teach it, even mistakes.');
+  assert.equal(L.round1Note(t, t.map((x, i) => i ? L.truth(x) : 1 - L.truth(x))), 'r1note');
   // Round 3 hint after a miss: wrong label > some pattern-breakers > none
   const P = ix => ix.map(i => [i, L.truth(L.ROUND3_CARDS[i])]);
-  assert.equal(L.round3Hint(P([1, 3, 5])), 'Those looked just like before… try mixing it up!');
-  assert.equal(L.round3Hint(P([0, 1, 4])), 'Good idea! I need even more that break the pattern.');
-  assert.equal(L.round3Hint(P([0, 3, 5])), 'Good idea! I need even more that break the pattern.');
-  assert.equal(L.round3Hint([[0, 0], [2, 1], [4, 0]]), 'Check the faces — smiling means Friendly!');
+  assert.equal(L.round3Hint(P([1, 3, 5])), 'hintSame');
+  assert.equal(L.round3Hint(P([0, 1, 4])), 'hintMore');
+  assert.equal(L.round3Hint(P([0, 3, 5])), 'hintMore');
+  assert.equal(L.round3Hint([[0, 0], [2, 1], [4, 0]]), 'hintFaces');
+  ['r1note', 'hintSame', 'hintMore', 'hintFaces'].forEach(k => assert(k in L.STR.en, `train STR.${k}`));
   // Round 4: exactly 3 wrong labels; with them Robo scores <= 2/6, fixed it scores 6/6
   assert.equal(L.ROUND4_TRAIN.length, 8);
   assert.equal(L.ROUND4_TRAIN.filter(([x, y]) => y !== L.truth(x)).length, 3);

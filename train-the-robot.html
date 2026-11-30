@@ -3,32 +3,32 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
-<title>Train the Robot</title>
+<title data-t="title">Train the Robot</title>
 <link rel="stylesheet" href="academy.css">
 </head>
 <body>
 <div id="stage">
   <section class="screen" id="start" data-nohud>
     <div class="board" style="height:520px">
-      <p class="kicker">ROBO ACADEMY // AI TRAINING</p>
-      <p class="title">Train the Robot</p>
-      <p class="txt" style="font-size:36px">Can YOU teach a robot?</p>
+      <p class="kicker" data-t="kicker"></p>
+      <p class="title" data-t="title"></p>
+      <p class="txt" style="font-size:36px" data-t="tagline"></p>
       <div class="row" id="startMons"></div>
       <p class="ticker" id="ticker"></p>
     </div>
-    <div class="row"><button onclick="goArcade()">Arcade</button><button class="go huge" onclick="startGame()">Start</button></div>
-    <p class="hint">Press F11 for fullscreen.</p>
+    <div class="row"><button onclick="goArcade()" data-t="arcade"></button><button class="go huge" onclick="startGame()" data-t="start"></button></div>
+    <p class="hint" data-t="f11"></p>
   </section>
 
   <section class="screen" id="teach">
     <div class="board" style="height:470px">
-      <p class="txt">Robo knows nothing. Teach it which monsters are Friendly and which are Grumpy.</p>
+      <p class="txt" data-t="teachHow"></p>
       <div id="teachMon" style="height:260px"></div>
       <div id="tally"></div>
     </div>
     <div class="row">
-      <button class="friendly" id="bF" data-face="0" onclick="teach(0)">Friendly</button>
-      <button class="grumpy" id="bG" data-face="1" onclick="teach(1)">Grumpy</button>
+      <button class="friendly" id="bF" data-face="0" data-t="friendly" onclick="teach(0)"></button>
+      <button class="grumpy" id="bG" data-face="1" data-t="grumpy" onclick="teach(1)"></button>
     </div>
   </section>
 
@@ -36,7 +36,7 @@
     <div class="board" style="height:400px">
       <div id="testRun">
         <div id="testMon" style="height:240px"></div>
-        <div class="meter"><span class="txt">How sure?</span><div class="gauge"><div id="confBar"></div></div><span class="txt" id="confTxt"></span></div>
+        <div class="meter"><span class="txt" data-t="howSure"></span><div class="gauge"><div id="confBar"></div></div><span class="txt" id="confTxt"></span></div>
       </div>
       <div id="testDone">
         <p class="score" id="testHead"></p>
@@ -50,29 +50,29 @@
 
   <section class="screen" id="bad">
     <div class="board" style="height:500px">
-      <p class="txt">Someone else trained Robo with these examples.</p>
+      <p class="txt" data-t="badHow"></p>
       <div class="grid" id="badGrid"></div>
     </div>
-    <button class="go" onclick="round2Test()">Test Robo</button>
+    <button class="go" onclick="round2Test()" data-t="testRobo"></button>
   </section>
 
   <section class="screen" id="fix">
     <div class="board" style="height:400px">
-      <p class="txt">Help Robo! Pick 3 new examples to teach it.</p>
+      <p class="txt" data-t="fixHow"></p>
       <div id="cards"></div>
       <p class="txt small" id="picked"></p>
     </div>
     <div class="row" id="labelRow">
-      <span class="ask">This one is…</span>
-      <button class="friendly" data-face="0" onclick="labelCard(0)">Friendly</button>
-      <button class="grumpy" data-face="1" onclick="labelCard(1)">Grumpy</button>
+      <span class="ask" data-t="thisOne"></span>
+      <button class="friendly" data-face="0" data-t="friendly" onclick="labelCard(0)"></button>
+      <button class="grumpy" data-face="1" data-t="grumpy" onclick="labelCard(1)"></button>
     </div>
-    <button class="go" id="teachBtn" onclick="round3Test()">Teach Robo</button>
+    <button class="go" id="teachBtn" onclick="round3Test()" data-t="teachRobo"></button>
   </section>
 
   <section class="screen" id="labels">
     <div class="board" style="height:560px">
-      <p class="txt">A glitchy helper bot labelled Robo's training data. 3 labels are wrong. Tap them to fix them!</p>
+      <p class="txt" data-t="labelsHow"></p>
       <p class="txt small" id="r4before"></p>
       <div class="grid" id="labelCards"></div>
       <p class="txt small" id="found"></p>
@@ -82,17 +82,18 @@
   <section class="screen" id="end" data-nohud>
     <div class="report">
       <div id="sticker"></div>
-      <p class="kicker">ROBO ACADEMY // TRAINING REPORT</p>
-      <p class="rc-title">Training complete!</p>
-      <div class="rc-names"><span>Student: <em>Robo</em></span><span>Teacher: <em>You</em></span></div>
+      <p class="kicker" data-t="reportKicker"></p>
+      <p class="rc-title" data-t="complete"></p>
+      <div class="rc-names"><span><span data-t="student"></span> <em>Robo</em></span><span><span data-t="teacher"></span> <em data-t="you"></em></span></div>
       <ul class="rc-list">
-        <li><span data-tick></span>AI learns from examples, not rules.</li>
-        <li><span data-tick></span>One-sided examples make a biased AI.</li>
-        <li><span data-tick></span>Better, more varied data makes a better AI.</li>
-        <li><span data-tick></span>Wrong labels teach AI wrong answers.</li>
+        <li><span data-tick></span><span data-t="lesson1"></span></li>
+        <li><span data-tick></span><span data-t="lesson2"></span></li>
+        <li><span data-tick></span><span data-t="lesson3"></span></li>
+        <li><span data-tick></span><span data-t="lesson4"></span></li>
       </ul>
       <p class="rc-comment" id="final"></p>
-      <div class="row"><button class="go" onclick="reset()">Play again</button><button onclick="goArcade()">Back to arcade</button></div>
+      <p class="rc-comment" id="endPoints"></p>
+      <div class="row"><button class="go" onclick="reset()" data-t="playAgain"></button><button onclick="goArcade()" data-t="backToArcade"></button></div>
     </div>
   </section>
 </div>
@@ -152,37 +153,106 @@ const ROUND4_TRAIN = [
   [M(2,1,1,2,1),0],[M(0,1,2,1,0),1],[M(3,1,0,0,0),1],[M(1,0,2,0,0),1]];
 const ROUND4_TEST = [M(1,0,2,1,0), M(0,0,2,0,0), M(2,1,0,2,1), M(3,1,1,2,1), M(0,0,0,0,1), M(0,1,0,0,0)];
 
-// Feedback lines (DOM-free so check.js can test them).
-const round1Note = (teach, labels) =>
-  teach.some((x, i) => labels[i] !== truth(x)) ? 'Robo copies whatever you teach it, even mistakes.' : '';
+// Feedback picks (DOM-free so check.js can test them): they return STR keys.
+const round1Note = (teach, labels) => (teach.some((x, i) => labels[i] !== truth(x)) ? 'r1note' : '');
 function round3Hint(picks) { // picks: [[cardIndex, label]]
-  if (picks.some(([i, y]) => y !== truth(ROUND3_CARDS[i]))) return 'Check the faces — smiling means Friendly!';
-  return picks.some(([i]) => ROUND3_GOOD.includes(i))
-    ? 'Good idea! I need even more that break the pattern.'
-    : 'Those looked just like before… try mixing it up!';
+  if (picks.some(([i, y]) => y !== truth(ROUND3_CARDS[i]))) return 'hintFaces';
+  return picks.some(([i]) => ROUND3_GOOD.includes(i)) ? 'hintMore' : 'hintSame';
 }
+
+const STR = {
+  en: {
+    title: 'Train the Robot', kicker: 'ROBO ACADEMY // AI TRAINING', tagline: 'Can YOU teach a robot?',
+    tick0: '> Can a robot be unfair? Find out in 2 minutes.', tick1: '> AI learns from examples, just like you.',
+    tick2: '> Teach Robo and become a Certified AI Trainer.', tick3: '> 4 lessons. 1 robot. You are the teacher.',
+    hi: "Hi! I'm Robo. I don't know anything yet!",
+    lessonNum: 'LESSON 0{n} / 04', les1: 'Teach Robo', les2: 'Bad data', les3: 'Pick better examples', les4: 'Spot the wrong labels',
+    teachHow: 'Robo knows nothing. Teach it which monsters are Friendly and which are Grumpy.',
+    showMe: 'Show me some monsters!', taught: 'TAUGHT {n}/8',
+    gotGrumpy: 'OK, that one is Grumpy!', gotFriendly: 'Got it, that one is Friendly!',
+    howSure: 'How sure?', think: 'Hmm… I think this one is {name}!', sure: '{n}% sure',
+    learned: 'I learned it! Thanks, teacher!', mixedUp: 'Hmm, I got a bit mixed up…', got: 'Robo got {n}/6!',
+    r1note: 'Robo copies whatever you teach it, even mistakes.',
+    badHow: 'Someone else trained Robo with these examples.', testRobo: 'Test Robo',
+    someoneElse: 'Someone else taught me this time!', blueFriendly: 'Blue means friendly… right?',
+    biasLesson: 'The examples were one-sided, so Robo learned the wrong thing. That’s called bias.',
+    biasReal: 'Real AI does it too: face recognition can work worse on faces it saw fewer of while learning.',
+    fixHow: 'Help Robo! Pick 3 new examples to teach it.', thisOne: 'This one is…', teachRobo: 'Teach Robo',
+    tryDifferent: 'Try different monsters this time!', whichHelp: 'Which monsters will help me learn?',
+    picked: 'Picked {n}/3', thatsThree: 'That’s 3! Tap a picked one to swap it.',
+    getIt: 'I get it now. It’s the face that matters!', notFixed: 'Not fixed yet!', tryAgain: 'Try again',
+    letMeShow: 'Let me show you!', roboPicks: 'Robo will pick the examples this time.', showBtn: 'Show me',
+    breakPattern: 'These break the pattern: blue AND grumpy, orange AND friendly!',
+    hintFaces: 'Check the faces — smiling means Friendly!', hintMore: 'Good idea! I need even more that break the pattern.',
+    hintSame: 'Those looked just like before… try mixing it up!',
+    labelsHow: "A glitchy helper bot labelled Robo's training data. 3 labels are wrong. Tap them to fix them!",
+    studied: 'I studied these, but I keep getting it wrong!', r4before: 'With these labels, Robo only scored {n}/6.',
+    found: 'Found {n}/3', alreadyFixed: 'Already fixed! Find the others.',
+    rightGrumpy: 'That label is right: frowning means Grumpy!', rightFriendly: 'That label is right: smiling means Friendly!',
+    goodCatch: 'Good catch! {n} more to find.', allFixed: 'All fixed! Let me try again…',
+    reallyGetIt: 'Now I really get it. Thanks, teacher!', checkLabels: 'Real AI needs people to check its labels carefully.',
+    thanks: 'Thanks for teaching me!', reportKicker: 'ROBO ACADEMY // TRAINING REPORT', complete: 'Training complete!',
+    student: 'Student:', teacher: 'Teacher:', you: 'You',
+    lesson1: 'AI learns from examples, not rules.', lesson2: 'One-sided examples make a biased AI.',
+    lesson3: 'Better, more varied data makes a better AI.', lesson4: 'Wrong labels teach AI wrong answers.',
+    final: 'Robo went from {a}/6 to {b}/6. You’re a Certified AI Trainer!',
+  },
+  ms: {
+    title: 'Latih Robot', kicker: 'AKADEMI ROBO // LATIHAN AI', tagline: 'Bolehkah ANDA mengajar robot?',
+    tick0: '> Bolehkah robot bersikap tidak adil? Ketahui dalam 2 minit.', tick1: '> AI belajar daripada contoh, sama seperti anda.',
+    tick2: '> Ajar Robo dan jadilah Jurulatih AI Bertauliah.', tick3: '> 4 pelajaran. 1 robot. Anda gurunya.',
+    hi: 'Hai! Saya Robo. Saya belum tahu apa-apa!',
+    lessonNum: 'PELAJARAN 0{n} / 04', les1: 'Ajar Robo', les2: 'Data buruk', les3: 'Pilih contoh lebih baik', les4: 'Cari label yang salah',
+    teachHow: 'Robo tidak tahu apa-apa. Ajar Robo raksasa mana yang Mesra dan mana yang Pemarah.',
+    showMe: 'Tunjukkan saya beberapa raksasa!', taught: 'DIAJAR {n}/8',
+    gotGrumpy: 'OK, yang itu Pemarah!', gotFriendly: 'Faham, yang itu Mesra!',
+    howSure: 'Berapa yakin?', think: 'Hmm… Saya rasa yang ini {name}!', sure: '{n}% yakin',
+    learned: 'Saya dah faham! Terima kasih, cikgu!', mixedUp: 'Hmm, saya keliru sedikit…', got: 'Robo dapat {n}/6!',
+    r1note: 'Robo meniru apa sahaja yang anda ajar, termasuk kesilapan.',
+    badHow: 'Orang lain melatih Robo dengan contoh-contoh ini.', testRobo: 'Uji Robo',
+    someoneElse: 'Kali ini orang lain yang mengajar saya!', blueFriendly: 'Biru bermaksud mesra… betul tak?',
+    biasLesson: 'Contohnya berat sebelah, jadi Robo belajar perkara yang salah. Itulah yang dipanggil bias.',
+    biasReal: 'AI sebenar pun begitu: pengecaman wajah boleh kurang tepat untuk wajah yang jarang dilihatnya semasa belajar.',
+    fixHow: 'Bantu Robo! Pilih 3 contoh baharu untuk mengajarnya.', thisOne: 'Yang ini…', teachRobo: 'Ajar Robo',
+    tryDifferent: 'Cuba raksasa lain kali ini!', whichHelp: 'Raksasa mana yang boleh bantu saya belajar?',
+    picked: 'Dipilih {n}/3', thatsThree: 'Dah 3! Ketik yang dipilih untuk menukarnya.',
+    getIt: 'Sekarang saya faham. Wajahnya yang penting!', notFixed: 'Belum betul lagi!', tryAgain: 'Cuba lagi',
+    letMeShow: 'Biar saya tunjukkan!', roboPicks: 'Kali ini Robo akan pilih contohnya.', showBtn: 'Tunjukkan',
+    breakPattern: 'Yang ini memecahkan corak: biru DAN pemarah, oren DAN mesra!',
+    hintFaces: 'Lihat wajahnya — senyum bermaksud Mesra!', hintMore: 'Idea bagus! Saya perlukan lebih banyak yang memecahkan corak.',
+    hintSame: 'Yang itu sama macam sebelum ini… cuba campurkan!',
+    labelsHow: 'Bot pembantu yang rosak telah melabel data latihan Robo. 3 label salah. Ketik untuk membetulkannya!',
+    studied: 'Saya dah belajar semua ini, tapi masih salah!', r4before: 'Dengan label ini, Robo hanya dapat {n}/6.',
+    found: 'Jumpa {n}/3', alreadyFixed: 'Dah dibetulkan! Cari yang lain.',
+    rightGrumpy: 'Label itu betul: muka masam bermaksud Pemarah!', rightFriendly: 'Label itu betul: senyum bermaksud Mesra!',
+    goodCatch: 'Bagus! Tinggal {n} lagi.', allFixed: 'Semua dah betul! Biar saya cuba lagi…',
+    reallyGetIt: 'Sekarang saya betul-betul faham. Terima kasih, cikgu!', checkLabels: 'AI sebenar perlukan manusia untuk menyemak labelnya dengan teliti.',
+    thanks: 'Terima kasih kerana mengajar saya!', reportKicker: 'AKADEMI ROBO // LAPORAN LATIHAN', complete: 'Latihan selesai!',
+    student: 'Pelajar:', teacher: 'Guru:', you: 'Anda',
+    lesson1: 'AI belajar daripada contoh, bukan peraturan.', lesson2: 'Contoh berat sebelah menghasilkan AI yang bias.',
+    lesson3: 'Data yang lebih baik dan pelbagai menghasilkan AI yang lebih baik.', lesson4: 'Label yang salah mengajar AI jawapan yang salah.',
+    final: 'Robo naik dari {a}/6 ke {b}/6. Anda Jurulatih AI Bertauliah!',
+  },
+};
 </script>
 <script>
-const name = y => (y ? 'Grumpy' : 'Friendly');
+const name = y => t(y ? 'grumpy' : 'friendly');
 const chip = y => `<span class="chip ${y ? 'g' : 'f'}">${faceIcon(y, 24)}${name(y)}</span>`;
 
 let G = {};
 
-const LESSONS = ['Teach Robo', 'Bad data', 'Pick better examples', 'Spot the wrong labels'];
-function lesson(n) { hud(`LESSON 0${n} / 04`, LESSONS[n - 1]); drawStars(G.stars || 0, 4); }
+function lesson(n) { hud(t('lessonNum', { n }), t('les' + n)); drawStars(G.stars || 0, 4); }
 function earnStar(n) { if ((G.stars || 0) < n) { G.stars = n; drawStars(n, 4, n - 1); } }
 
 function reset() {
   gen++; G = {}; armIdle();
-  setRobo('happy'); say("Hi! I'm Robo. I don't know anything yet!");
+  setRobo('happy'); say(t('hi'));
   $('startMons').innerHTML = [M(0, 0, 2, 1, 1), M(1, 1, 1, 0, 0), M(3, 0, 0, 2, 1)].map(x => monsterSVG(x, 150)).join('');
   show('start'); tick(0);
 }
 
 // Attract-mode ticker on the start screen; stops by itself when a game starts (gen changes).
-const TICKER = ['> Can a robot be unfair? Find out in 2 minutes.', '> AI learns from examples, just like you.',
-  '> Teach Robo and become a Certified AI Trainer.', '> 4 lessons. 1 robot. You are the teacher.'];
-function tick(k) { $('ticker').textContent = TICKER[k % TICKER.length]; later(() => tick(k + 1), 3500); }
+function tick(k) { $('ticker').textContent = t('tick' + (k % 4)); later(() => tick(k + 1), 3500); }
 
 // ---------- tests (shared by all lessons) ----------
 function runTest(predict, tests, done) {
@@ -195,8 +265,8 @@ function runTest(predict, tests, done) {
     const x = tests[i], p = predict(x), guess = p >= 0.5 ? 0 : 1, ok = guess === truth(x);
     const sure = Math.round(Math.max(p, 1 - p) * 100);
     $('testMon').innerHTML = `<div class="pop scan">${monsterSVG(x, 230)}</div>`;
-    setRobo('think'); say(`Hmm… I think this one is ${name(guess)}!`);
-    $('confBar').style.width = sure + '%'; $('confTxt').textContent = `${sure}% sure`;
+    setRobo('think'); say(t('think', { name: name(guess) }));
+    $('confBar').style.width = sure + '%'; $('confTxt').textContent = t('sure', { n: sure });
     later(() => {
       right += ok; setRobo(ok ? 'happy' : 'oops');
       const slot = $('slots').children[i];
@@ -207,7 +277,7 @@ function runTest(predict, tests, done) {
   step(0);
 }
 
-function after(head, lesson, sub, next, btn = 'Next') {
+function after(head, lesson, sub, next, btn = t('next')) {
   $('testHead').textContent = head; $('testLesson').textContent = lesson; $('testSub').textContent = sub;
   $('testNext').textContent = btn; $('testNext').onclick = next; $('testNext').style.visibility = 'visible';
   armIdle();
@@ -216,13 +286,13 @@ function after(head, lesson, sub, next, btn = 'Next') {
 // ---------- lesson 1: teach ----------
 function startGame() {
   gen++; G = { r1: makeRound1(Math.random), labels: [], tries: 0, stars: 0 };
-  lesson(1); show('teach'); setRobo('think'); say('Show me some monsters!');
+  lesson(1); show('teach'); setRobo('think'); say(t('showMe'));
   nextTeach();
 }
 
 function nextTeach() {
   const i = G.labels.length;
-  $('tally').innerHTML = `<span id="taught">TAUGHT ${i}/8</span>` +
+  $('tally').innerHTML = `<span id="taught">${t('taught', { n: i })}</span>` +
     Array.from({ length: 8 }, (_, k) => `<i class="${k < i ? 'on' : ''}"></i>`).join('');
   if (i === 8) { disarmIdle(); return later(round1Test, 400); }
   $('teachMon').innerHTML = `<div class="pop">${monsterSVG(G.r1.teach[i], 260)}</div>`;
@@ -232,15 +302,16 @@ function nextTeach() {
 
 function teach(y) {
   $('bF').disabled = $('bG').disabled = true; // one tap per monster
-  G.labels.push(y); setRobo('happy'); say(y ? 'OK, that one is Grumpy!' : 'Got it, that one is Friendly!');
+  G.labels.push(y); setRobo('happy'); say(t(y ? 'gotGrumpy' : 'gotFriendly'));
   later(nextTeach, 450);
 }
 
 function round1Test() {
   runTest(train(G.r1.teach.map((x, i) => [x, G.labels[i]])), G.r1.test, n => {
     earnStar(1);
-    setRobo(n >= 5 ? 'happy' : 'oops'); say(n >= 5 ? 'I learned it! Thanks, teacher!' : 'Hmm, I got a bit mixed up…');
-    after(`Robo got ${n}/6!`, 'AI learns from examples, not rules.', round1Note(G.r1.teach, G.labels), round2);
+    setRobo(n >= 5 ? 'happy' : 'oops'); say(t(n >= 5 ? 'learned' : 'mixedUp'));
+    const note = round1Note(G.r1.teach, G.labels);
+    after(t('got', { n }), t('lesson1'), note && t(note), round2);
   });
 }
 
@@ -248,7 +319,7 @@ function round1Test() {
 const R2_SHOWN = [3, 4, 5, 0, 1, 2].map(i => ROUND2_TEST[i]); // right x3, then wrong x3
 
 function round2() {
-  lesson(2); show('bad'); setRobo('happy'); say('Someone else taught me this time!');
+  lesson(2); show('bad'); setRobo('happy'); say(t('someoneElse'));
   $('badGrid').innerHTML = [...ROUND2_TRAIN].sort((a, b) => a[1] - b[1])
     .map(([x, y]) => `<div class="cell">${monsterSVG(x, 116)}${chip(y)}</div>`).join('');
   armIdle();
@@ -256,16 +327,15 @@ function round2() {
 
 function round2Test() {
   runTest(train(ROUND2_TRAIN), R2_SHOWN, n => {
-    G.r2score = n; earnStar(2); setRobo('oops'); say('Blue means friendly… right?');
-    after(`Robo got ${n}/6!`, 'The examples were one-sided, so Robo learned the wrong thing. That’s called bias.',
-      'Real AI does it too: face recognition can work worse on faces it saw fewer of while learning.', round3);
+    G.r2score = n; earnStar(2); setRobo('oops'); say(t('blueFriendly'));
+    after(t('got', { n }), t('biasLesson'), t('biasReal'), round3);
   });
 }
 
 // ---------- lesson 3: pick better examples ----------
 function round3() {
   G.picks = new Map(); G.sel = null; G.demo = false;
-  lesson(3); show('fix'); setRobo('think'); say(G.tries ? 'Try different monsters this time!' : 'Which monsters will help me learn?');
+  lesson(3); show('fix'); setRobo('think'); say(t(G.tries ? 'tryDifferent' : 'whichHelp'));
   renderCards(); armIdle();
 }
 
@@ -276,7 +346,7 @@ function renderCards() {
       y === undefined ? '<span class="chip q">?</span>' : chip(y)}</div>`;
   }).join('');
   $('labelRow').style.visibility = G.sel === null ? 'hidden' : 'visible';
-  $('picked').textContent = `Picked ${G.picks.size}/3`;
+  $('picked').textContent = t('picked', { n: G.picks.size });
   $('teachBtn').disabled = G.demo || G.picks.size !== 3;
 }
 
@@ -284,7 +354,7 @@ function tapCard(i) {
   if (G.demo) return; // Robo's own demo: hands off
   if (G.picks.has(i)) { G.picks.delete(i); G.sel = null; }
   else if (G.picks.size < 3) G.sel = i; // no toggle, so a double tap still selects
-  else say('That’s 3! Tap a picked one to swap it.');
+  else say(t('thatsThree'));
   renderCards();
 }
 
@@ -299,20 +369,20 @@ function round3Test() {
   runTest(predict, R2_SHOWN, n => {
     const head = `${G.r2score}/6 → ${n}/6`;
     if (n === 6) {
-      earnStar(3); setRobo('happy'); say('I get it now. It’s the face that matters!');
-      return after(head, 'Better, more varied data makes a better AI.', '', round4);
+      earnStar(3); setRobo('happy'); say(t('getIt'));
+      return after(head, t('lesson3'), '', round4);
     }
     setRobo('oops');
-    if (G.tries++ === 0) { say(round3Hint(picks)); return after(head, 'Not fixed yet!', '', round3, 'Try again'); }
-    say('Let me show you!');
-    after(head, 'Robo will pick the examples this time.', '', showFix, 'Show me');
+    if (G.tries++ === 0) { say(t(round3Hint(picks))); return after(head, t('notFixed'), '', round3, t('tryAgain')); }
+    say(t('letMeShow'));
+    after(head, t('roboPicks'), '', showFix, t('showBtn'));
   });
 }
 
 function showFix() {
   G.picks = new Map(ROUND3_GOOD.map(i => [i, truth(ROUND3_CARDS[i])])); G.sel = null; G.demo = true;
   lesson(3); show('fix'); renderCards(); disarmIdle();
-  setRobo('happy'); say('These break the pattern: blue AND grumpy, orange AND friendly!');
+  setRobo('happy'); say(t('breakPattern'));
   later(round3Test, 3500);
 }
 
@@ -320,44 +390,44 @@ function showFix() {
 function round4() {
   G.r4 = ROUND4_TRAIN.map(([x, y]) => [x, y]); G.fixed = new Set(); G.r4done = false;
   G.r4before = score(train(ROUND4_TRAIN), ROUND4_TEST);
-  lesson(4); show('labels'); setRobo('oops'); say('I studied these, but I keep getting it wrong!');
-  $('r4before').textContent = `With these labels, Robo only scored ${G.r4before}/6.`;
+  lesson(4); show('labels'); setRobo('oops'); say(t('studied'));
+  $('r4before').textContent = t('r4before', { n: G.r4before });
   renderLabels(); armIdle();
 }
 
 function renderLabels() {
   $('labelCards').innerHTML = G.r4.map(([x, y], i) => `<div class="card" onclick="tapLabel(${i})">${monsterSVG(x, 96)}${chip(y)}${
     G.fixed.has(i) ? `<b class="badge">${mark(true, 30)}</b>` : ''}</div>`).join('');
-  $('found').textContent = `Found ${G.fixed.size}/3`;
+  $('found').textContent = t('found', { n: G.fixed.size });
 }
 
 function tapLabel(i) {
   if (G.r4done) return;
   const [x, y] = G.r4[i];
-  if (G.fixed.has(i)) return say('Already fixed! Find the others.');
+  if (G.fixed.has(i)) return say(t('alreadyFixed'));
   if (y === truth(x)) {
-    say(x.m ? 'That label is right: frowning means Grumpy!' : 'That label is right: smiling means Friendly!');
+    say(t(x.m ? 'rightGrumpy' : 'rightFriendly'));
     const el = $('labelCards').children[i]; el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake');
     return;
   }
   G.r4[i] = [x, truth(x)]; G.fixed.add(i); renderLabels(); setRobo('happy');
-  if (G.fixed.size < 3) return say(`Good catch! ${3 - G.fixed.size} more to find.`);
-  G.r4done = true; disarmIdle(); say('All fixed! Let me try again…');
+  if (G.fixed.size < 3) return say(t('goodCatch', { n: 3 - G.fixed.size }));
+  G.r4done = true; disarmIdle(); say(t('allFixed'));
   later(round4Test, 1200);
 }
 
 function round4Test() {
   runTest(train(G.r4), ROUND4_TEST, n => {
-    G.final = n; earnStar(4); setRobo('happy'); say('Now I really get it. Thanks, teacher!');
-    after(`${G.r4before}/6 → ${n}/6`, 'Wrong labels teach AI wrong answers.',
-      'Real AI needs people to check its labels carefully.', end, 'Finish');
+    G.final = n; earnStar(4); setRobo('happy'); say(t('reallyGetIt'));
+    after(`${G.r4before}/6 → ${n}/6`, t('lesson4'), t('checkLabels'), end, t('finish'));
   });
 }
 
 // ---------- report card ----------
 function end() {
-  show('end'); disarmIdle(); setRobo('happy'); say('Thanks for teaching me!');
-  $('final').textContent = `Robo went from ${G.r4before}/6 to ${G.final}/6. You're a Certified AI Trainer!`;
+  show('end'); disarmIdle(); setRobo('happy'); say(t('thanks'));
+  $('final').textContent = t('final', { a: G.r4before, b: G.final });
+  showPoints('train', G.stars * 25);
   later(goHome, 15000);
 }
 
