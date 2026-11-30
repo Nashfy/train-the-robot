@@ -5,80 +5,173 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
 <title>Robo Academy</title>
 <link rel="stylesheet" href="academy.css">
+<style>
+.start-row { display: flex; gap: 22px; width: 100%; align-items: stretch; }
+.topcard { flex: 1.15; min-height: 338px; padding: 12px 18px; text-align: left; transform: rotate(-.6deg);
+  background: repeating-linear-gradient(0deg, transparent 0 29px, var(--rule) 29px 30px), #fff;
+  border: 3px solid var(--ink); border-top: 10px solid var(--yellow); border-radius: 14px; box-shadow: 0 6px 0 rgba(31,42,68,.22); }
+.top-head { font: 700 16px var(--mono); letter-spacing: 3px; color: var(--pen); margin-bottom: 6px; }
+#top10 { list-style: none; margin: 0; padding: 0; }
+#top10 li { display: grid; grid-template-columns: 36px 18px 1fr auto; gap: 10px; align-items: center; height: 29px; font: 600 20px var(--ui); }
+#top10 .rk { font: 700 18px var(--mono); color: var(--ink-2); }
+#top10 li:first-child .rk { color: var(--pen); }
+#top10 i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--ink); }
+#top10 b { font: 700 20px var(--mono); }
+#top10 .empty { display: block; height: auto; padding-top: 22px; font: 400 24px var(--hand); color: var(--ink-2); }
+.start-side { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; }
+.lang { display: flex; gap: 10px; }
+.lang button { min-width: 110px; min-height: 64px; padding: 6px 18px; font-size: 26px; }
+.lang button.on { background: var(--ink); color: #fff; }
+.names { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; width: 100%; }
+.names button { min-width: 0; min-height: 76px; padding: 8px 18px; font-size: 26px; justify-content: flex-start; }
+.names i { width: 22px; height: 22px; flex: none; border-radius: 50%; border: 3px solid var(--ink); }
+.ink-title { color: var(--ink) !important; text-shadow: none !important; }
+.menubar { display: flex; align-items: center; justify-content: space-between; gap: 16px; width: 100%; }
+#menu .title { font-size: 44px; white-space: nowrap; }
+.start-side .huge { font-size: 38px; padding: 14px 36px; white-space: nowrap; }
+.playerbar { display: flex; align-items: center; gap: 14px; font: 600 20px var(--ui); }
+.playerbar span { max-width: 330px; text-align: right; line-height: 1.2; }
+.playerbar button { min-width: 0; min-height: 64px; padding: 6px 20px; font-size: 24px; }
+</style>
 </head>
 <body>
 <div id="stage">
   <section class="screen" id="title" data-nohud>
-    <div class="board" style="height:540px">
-      <p class="kicker">OPEN DAY // AI CLASS</p>
-      <p class="title" style="font-size:104px">Robo Academy</p>
-      <p class="txt" style="font-size:34px">7 quick games about AI. Can you outsmart a robot?</p>
+    <div class="board" style="height:350px">
+      <p class="kicker" data-t="kicker"></p>
+      <p class="title" style="font-size:80px" data-t="title"></p>
+      <p class="txt" style="font-size:28px" data-t="tagline"></p>
       <div class="row bob" id="titleMons"></div>
-      <p class="ticker" id="ticker"></p>
     </div>
-    <button class="go huge pulse" onclick="openMenu()">Tap to start</button>
-    <p class="hint">Press F11 for fullscreen.</p>
+    <div class="start-row">
+      <div class="topcard"><p class="top-head" data-t="top10"></p><ol id="top10"></ol></div>
+      <div class="start-side">
+        <div class="lang"><button id="langMs" onclick="setLang('ms')">BM</button><button id="langEn" onclick="setLang('en')">EN</button></div>
+        <button class="go huge pulse" onclick="openNames()" data-t="tapStart"></button>
+        <p class="hint" data-t="f11"></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="screen" id="names" data-nohud>
+    <p class="title ink-title" style="font-size:46px" data-t="pickName"></p>
+    <p class="hint" style="font-size:20px" data-t="pickHint"></p>
+    <div class="names" id="nameGrid"></div>
+    <button onclick="showTitle()" data-t="back"></button>
   </section>
 
   <section class="screen" id="menu" data-nohud>
-    <p class="kicker">ROBO ACADEMY // PICK A GAME</p>
-    <p class="title">Pick a game!</p>
+    <div class="menubar"><p class="title" data-t="menuTitle"></p><div class="playerbar"><span id="whoName"></span><button id="whoBtn"></button></div></div>
     <div class="menu-grid" id="menuGrid"></div>
   </section>
 </div>
 <script src="academy.js"></script>
 <script id="logic">
-// The arcade's games, in menu order. ready = the page exists (check.js keeps this honest).
+// The arcade's games, in menu order. ready = the page exists (check.js keeps this honest). Text is {en, ms}.
 const GAMES = [
-  { file: 'train-the-robot.html', name: 'Train the Robot', icon: 'robot', mins: 2, ready: true, color: '#ffd24a',
-    blurb: 'Teach Robo, trick Robo, then fix Robo.',
-    lesson: 'AI learns from examples, and bad data makes bad AI.' },
-  { file: 'real-or-ai.html', name: 'Real or AI?', icon: 'photo', mins: 1, ready: true, color: '#ff7eb6',
-    blurb: 'Can you spot the AI picture?',
-    lesson: 'AI pictures can look real. Look for clues and check where a picture came from.' },
-  { file: 'fact-or-fib.html', name: 'Fact or Robo-fib?', icon: 'fib', mins: 1, ready: true, color: '#ff9f43',
-    blurb: 'Catch Robo making things up.',
-    lesson: 'AI can sound sure and still be wrong. Check another source.' },
-  { file: 'be-the-chatbot.html', name: 'Be the Chatbot', icon: 'chat', mins: 2, ready: true, color: '#a58bff',
-    blurb: 'Guess the next word like a chatbot.',
-    lesson: 'Chatbots write by predicting the next likely word, one word at a time.' },
-  { file: 'share-or-shush.html', name: 'Share or Shush?', icon: 'shush', mins: 1, ready: true, color: '#5ef0b0',
-    blurb: "What's safe to tell a chatbot?",
-    lesson: 'Never share passwords, addresses or private details with a chatbot.' },
-  { file: 'wheres-the-ai.html', name: "Where's the AI?", icon: 'search', mins: 1, ready: true, color: '#38e1ff',
-    blurb: 'Find the AI in everyday things.',
-    lesson: 'AI is already inside lots of everyday things.' },
-  { file: 'feed-the-feed.html', name: 'Feed the Feed', icon: 'feed', mins: 2, ready: true, color: '#ff6b81',
-    blurb: 'See how apps learn what you like.',
-    lesson: 'Recommendation AI shows you more of what you click. Explore on purpose.' },
+  { file: 'train-the-robot.html', icon: 'robot', mins: 2, ready: true, color: '#ffd24a',
+    name: { en: 'Train the Robot', ms: 'Latih Robot' },
+    blurb: { en: 'Teach Robo, trick Robo, then fix Robo.', ms: 'Ajar Robo, tipu Robo, kemudian betulkan Robo.' },
+    lesson: { en: 'AI learns from examples, and bad data makes bad AI.', ms: 'AI belajar daripada contoh, dan data yang teruk menghasilkan AI yang teruk.' } },
+  { file: 'real-or-ai.html', icon: 'photo', mins: 1, ready: true, color: '#ff7eb6',
+    name: { en: 'Real or AI?', ms: 'Asli atau AI?' },
+    blurb: { en: 'Can you spot the AI picture?', ms: 'Boleh kamu kenal gambar AI?' },
+    lesson: { en: 'AI pictures can look real. Look for clues and check where a picture came from.', ms: 'Gambar AI boleh nampak sebenar. Cari petunjuk dan semak dari mana gambar itu datang.' } },
+  { file: 'fact-or-fib.html', icon: 'fib', mins: 1, ready: true, color: '#ff9f43',
+    name: { en: 'Fact or Robo-fib?', ms: 'Fakta atau Auta Robo?' },
+    blurb: { en: 'Catch Robo making things up.', ms: 'Tangkap Robo yang mereka-reka jawapan.' },
+    lesson: { en: 'AI can sound sure and still be wrong. Check another source.', ms: 'AI boleh kedengaran yakin tetapi masih salah. Semak sumber lain.' } },
+  { file: 'be-the-chatbot.html', icon: 'chat', mins: 2, ready: true, color: '#a58bff',
+    name: { en: 'Be the Chatbot', ms: 'Jadi Chatbot' },
+    blurb: { en: 'Guess the next word like a chatbot.', ms: 'Teka perkataan seterusnya macam chatbot.' },
+    lesson: { en: 'Chatbots write by predicting the next likely word, one word at a time.', ms: 'Chatbot menulis dengan meneka perkataan seterusnya yang paling mungkin, satu demi satu.' } },
+  { file: 'share-or-shush.html', icon: 'shush', mins: 1, ready: true, color: '#5ef0b0',
+    name: { en: 'Share or Shush?', ms: 'Kongsi atau Senyap?' },
+    blurb: { en: "What's safe to tell a chatbot?", ms: 'Apa yang selamat diberitahu kepada chatbot?' },
+    lesson: { en: 'Never share passwords, addresses or private details with a chatbot.', ms: 'Jangan kongsi kata laluan, alamat atau maklumat peribadi dengan chatbot.' } },
+  { file: 'wheres-the-ai.html', icon: 'search', mins: 1, ready: true, color: '#38e1ff',
+    name: { en: "Where's the AI?", ms: 'Mana AI-nya?' },
+    blurb: { en: 'Find the AI in everyday things.', ms: 'Cari AI dalam barang harian.' },
+    lesson: { en: 'AI is already inside lots of everyday things.', ms: 'AI sudah ada dalam banyak barang harian.' } },
+  { file: 'feed-the-feed.html', icon: 'feed', mins: 2, ready: true, color: '#ff6b81',
+    name: { en: 'Feed the Feed', ms: 'Suapan Ajaib' },
+    blurb: { en: 'See how apps learn what you like.', ms: 'Lihat cara aplikasi belajar kesukaan kamu.' },
+    lesson: { en: 'Recommendation AI shows you more of what you click. Explore on purpose.', ms: 'AI cadangan menunjukkan lebih banyak apa yang kamu klik. Terokai dengan sengaja.' } },
 ];
+const STR = {
+  en: { kicker: 'OPEN DAY // AI CLASS', title: 'Robo Academy', tagline: '7 quick games about AI. Can you outsmart a robot?',
+        tapStart: 'Tap to start', top10: 'TOP 10 AI TRAINERS', empty: 'No scores yet. Be the first!',
+        pickName: 'Pick your robot name', pickHint: 'Your name goes on the leaderboard. No real names needed!', back: 'Back',
+        menuTitle: 'Pick a game!', playingAs: 'Playing as {name} · {pts} points', guest: "No name picked, so points won't be saved.",
+        pickNameBtn: 'Pick a name', aboutMin: 'ABOUT {n} MIN', resetAsk: 'Clear the whole leaderboard?',
+        sayTitle: 'Welcome to Robo Academy! Tap START to play.', sayNames: 'Choose a fun robot name!', sayMenu: "Pick any game. I'll be your study buddy!" },
+  ms: { kicker: 'HARI TERBUKA // KELAS AI', title: 'Akademi Robo', tagline: '7 permainan pantas tentang AI. Bolehkah kamu kalahkan robot?',
+        tapStart: 'Sentuh untuk mula', top10: '10 JURULATIH AI TERBAIK', empty: 'Belum ada markah. Jadilah yang pertama!',
+        pickName: 'Pilih nama robot kamu', pickHint: 'Nama kamu akan masuk papan markah. Tak perlu nama sebenar!', back: 'Kembali',
+        menuTitle: 'Pilih permainan!', playingAs: 'Bermain sebagai {name} · {pts} mata', guest: 'Belum pilih nama, jadi mata tidak disimpan.',
+        pickNameBtn: 'Pilih nama', aboutMin: '{n} MINIT', resetAsk: 'Padam seluruh papan markah?',
+        sayTitle: 'Selamat datang ke Akademi Robo! Sentuh MULA untuk bermain.', sayNames: 'Pilih nama robot yang seronok!', sayMenu: 'Pilih mana-mana permainan. Saya kawan belajar kamu!' },
+};
 </script>
 <script>
-const TICKER = ['> 7 games. 1 to 2 minutes each.', '> Can a robot be unfair? Find out.', '> Can you spot an AI picture?',
-  '> AI learns from examples, just like you.', '> Become a Certified AI Trainer.'];
-function tick(k) { $('ticker').textContent = TICKER[k % TICKER.length]; later(() => tick(k + 1), 3500); }
+let screen = 'title';
+const SAY = { title: 'sayTitle', names: 'sayNames', menu: 'sayMenu' };
 
 function init() {
-
-  // Bento menu: Train the Robot is the tall featured tile, the other six fill a 3 x 2 grid. Each game has its own colour.
-  $('menuGrid').innerHTML = GAMES.map((g, i) => {
-    const featured = i === 0;
-    const body = `${featured ? '<span class="start-here">START HERE</span>' : ''}
-      <span class="gicon">${iconSVG(g.icon, featured ? 40 : 36, '#1f2a44')}</span>
-      <span class="gname">${g.name}</span><span class="gblurb">${g.blurb}</span>
-      ${featured ? `<span class="featured-mons">${[{ c: 0, m: 0, h: 2, e: 1, s: 1 }, { c: 1, m: 1, h: 1, e: 0, s: 0 }, { c: 3, m: 0, h: 0, e: 2, s: 1 }].map(x => monsterSVG(x, 76)).join('')}</span>` : ''}
-      <span class="gtime">${g.ready ? `ABOUT ${g.mins} MIN` : 'COMING SOON'}</span>`;
-    const attrs = `class="game-card${featured ? ' featured' : ''}${g.ready ? '' : ' soon'}" style="--c:${g.color}"`;
-    return g.ready ? `<a ${attrs} href="${g.file}">${body}</a>` : `<div ${attrs}>${body}</div>`;
-  }).join('');
   $('titleMons').innerHTML = [{ c: 0, m: 0, h: 2, e: 1, s: 1 }, { c: 1, m: 1, h: 1, e: 0, s: 0 }, { c: 2, m: 0, h: 0, e: 0, s: 0 }, { c: 3, m: 0, h: 1, e: 2, s: 1 }]
-    .map(x => monsterSVG(x, 130)).join('');
+    .map(x => monsterSVG(x, 80)).join('');
+  // Staff-only reset (keyboard, so tapping kids can't wipe the board): Ctrl+Alt+L.
+  addEventListener('keydown', e => {
+    if (e.ctrlKey && e.altKey && e.key.toLowerCase() === 'l' && confirm(t('resetAsk'))) { LS.del('robo.board'); drawTop(); }
+  });
   location.hash === '#menu' ? openMenu() : showTitle();
 }
 
-// Start screen: attract mode, waits for a tap. The menu times out back here.
-function showTitle() { setRobo('happy'); say('Welcome to Robo Academy! Tap START to play.'); show('title'); disarmIdle(); tick(0); }
-function openMenu() { gen++; setRobo('happy'); say("Pick any game. I'll be your study buddy!"); show('menu'); armIdle(); }
+// Called by setLang(): redraw everything that was built from text.
+function onLang() { drawLang(); drawTop(); drawNames(); drawMenu(); drawPlayer(); say(t(SAY[screen])); }
+function drawLang() { $('langMs').classList.toggle('on', LANG === 'ms'); $('langEn').classList.toggle('on', LANG === 'en'); }
+function drawTop() {
+  const rows = boardRows(getBoard());
+  $('top10').innerHTML = rows.length
+    ? rows.map((r, i) => `<li><span class="rk">${i + 1}.</span><i style="background:${r.color}"></i><span>${r.name}</span><b>${r.total}</b></li>`).join('')
+    : `<li class="empty">${t('empty')}</li>`;
+}
+function drawNames() {
+  $('nameGrid').innerHTML = NAMES.map((x, i) => `<button onclick="pickName(${i})"><i style="background:${x.c}"></i>${x.n}</button>`).join('');
+}
+// Bento menu: Train the Robot is the tall featured tile, the other six fill a 3 x 2 grid. Each game has its own colour.
+function drawMenu() {
+  $('menuGrid').innerHTML = GAMES.map((g, i) => {
+    const featured = i === 0;
+    const body = `${featured ? '<span class="start-here">START</span>' : ''}
+      <span class="gicon">${iconSVG(g.icon, featured ? 40 : 36, '#1f2a44')}</span>
+      <span class="gname">${L(g.name)}</span><span class="gblurb">${L(g.blurb)}</span>
+      ${featured ? `<span class="featured-mons">${[{ c: 0, m: 0, h: 2, e: 1, s: 1 }, { c: 1, m: 1, h: 1, e: 0, s: 0 }, { c: 3, m: 0, h: 0, e: 2, s: 1 }].map(x => monsterSVG(x, 76)).join('')}</span>` : ''}
+      <span class="gtime">${t('aboutMin', { n: g.mins })}</span>`;
+    const attrs = `class="game-card${featured ? ' featured' : ''}${g.ready ? '' : ' soon'}" style="--c:${g.color}"`;
+    return g.ready ? `<a ${attrs} href="${g.file}">${body}</a>` : `<div ${attrs}>${body}</div>`;
+  }).join('');
+}
+function drawPlayer() {
+  const p = getPlayer();
+  const pts = p && getBoard().players[p.id] ? totalOf(getBoard().players[p.id]) : 0;
+  $('whoName').textContent = p ? t('playingAs', { name: p.name, pts }) : t('guest');
+  $('whoBtn').textContent = t(p ? 'finish' : 'pickNameBtn');
+  $('whoBtn').onclick = p ? goHome : openNames;
+}
+
+// Start screen: attract mode + leaderboard. Arriving here always ends the last player's session.
+function showTitle() {
+  screen = 'title'; gen++; endSession(); disarmIdle();
+  drawLang(); drawTop(); setRobo('happy'); say(t('sayTitle')); show('title');
+}
+function openNames() { screen = 'names'; drawNames(); setRobo('happy'); say(t('sayNames')); show('names'); armIdle(); }
+function pickName(i) {
+  const x = NAMES[i];
+  setPlayer({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), name: `${x.n} ${10 + Math.floor(Math.random() * 90)}`, color: x.c });
+  openMenu();
+}
+function openMenu() { screen = 'menu'; gen++; drawMenu(); drawPlayer(); setRobo('happy'); say(t('sayMenu')); show('menu'); armIdle(); }
 </script>
 </body>
 </html>

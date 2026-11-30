@@ -12,14 +12,46 @@ const logic = (page, names) => {
 };
 let seed = 1; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 
+// Both languages: same keys, nothing empty. bothLang checks one {en, ms} bank field.
+const langParity = (D, where) => {
+  assert(D && D.en && D.ms, `${where}: needs en + ms`);
+  assert.deepEqual(Object.keys(D.en).sort(), Object.keys(D.ms).sort(), `${where}: en/ms keys differ`);
+  Object.entries(D.ms).forEach(([k, v]) => assert(String(v).trim(), `${where}.ms.${k} is empty`));
+};
+const bothLang = (v, where) => assert(v && String(v.en || '').trim() && String(v.ms || '').trim(), `${where}: needs en + ms text`);
+
+// --- shared: names, points, leaderboard, words ---
+{
+  const P = vm.runInNewContext(PURE + '\n;({NAMES, pct, recordScore, boardRows, SHARED})');
+  assert.equal(P.NAMES.length, 12);
+  P.NAMES.forEach(x => assert(x.n && /^#[0-9a-f]{6}$/i.test(x.c), x.n));
+  assert.equal(P.pct(5, 10), 50); assert.equal(P.pct(8, 8), 100); assert.equal(P.pct(0, 12), 0);
+  const A = { id: 'a', name: 'Durian Dash 27', color: '#7cb342' }, B = { id: 'b', name: 'Pixel Panda 11', color: '#5c6bc0' };
+  let s = P.recordScore(null, A, 'fact', 50);
+  s = P.recordScore(s, A, 'fact', 30);   // best score per game is kept
+  s = P.recordScore(s, A, 'real', 140);  // clamped to 100
+  s = P.recordScore(s, B, 'feed', 100);
+  assert.deepEqual(P.boardRows(s).map(r => [r.name, r.total]), [['Durian Dash 27', 150], ['Pixel Panda 11', 100]]);
+  for (let i = 0; i < 15; i++) s = P.recordScore(s, { id: 'p' + i, name: 'P ' + i, color: '#111111' }, 'chat', i * 5);
+  const rows = P.boardRows(s);
+  assert.equal(rows.length, 10);
+  for (let i = 1; i < rows.length; i++) assert(rows[i - 1].total >= rows[i].total, 'board sorted by total');
+  assert.deepEqual(P.boardRows(null), []);
+  langParity(P.SHARED, 'SHARED');
+}
+
 // --- index.html (arcade menu) ---
-const A = logic('index.html', ['GAMES']);
+const A = logic('index.html', ['GAMES', 'STR']);
+langParity(A.STR, 'index.html STR');
+A.GAMES.forEach(g => {
+  ['name', 'blurb', 'lesson'].forEach(k => bothLang(g[k], `${g.file} ${k}`));
+  ['en', 'ms'].forEach(l => assert(g.blurb[l].length <= 52, `${g.file}: ${l} blurb fits one card`));
+});
 assert.equal(A.GAMES.length, 7);
 assert.deepEqual(A.GAMES.map(g => g.file), ['train-the-robot.html', 'real-or-ai.html', 'fact-or-fib.html',
   'be-the-chatbot.html', 'share-or-shush.html', 'wheres-the-ai.html', 'feed-the-feed.html']);
 A.GAMES.forEach(g => {
   assert(g.name && g.lesson && g.icon && (g.mins === 1 || g.mins === 2), g.file);
-  assert(g.blurb && g.blurb.length <= 52, `${g.file}: short one-line blurb for the menu card`);
   assert(/^#[0-9a-f]{6}$/i.test(g.color), `${g.file}: accent colour`);
   assert.equal(g.ready, exists(g.file), `${g.file}: ready flag must match whether the page exists`);
 });

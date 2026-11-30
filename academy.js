@@ -6,6 +6,35 @@ function shuffle(arr, rand = Math.random) {
   return a;
 }
 const pick = (arr, n, rand = Math.random) => shuffle(arr, rand).slice(0, n);
+
+// Leaderboard: fun robot names (no typing, no real names), 0-100 points per game, total = best per game added up.
+const NAMES = [
+  { n: 'Durian Dash', c: '#7cb342' }, { n: 'Kancil Coder', c: '#a1662f' }, { n: 'Teh Tarik Turbo', c: '#c98a4b' },
+  { n: 'Rambutan Rocket', c: '#e53950' }, { n: 'Nasi Lemak Ninja', c: '#2e9d5b' }, { n: 'Satay Spark', c: '#f08c1a' },
+  { n: 'Cendol Comet', c: '#2bb39a' }, { n: 'Hornbill Hero', c: '#f4b400' }, { n: 'Mango Mecha', c: '#ffb300' },
+  { n: 'Pixel Panda', c: '#5c6bc0' }, { n: 'Captain Byte', c: '#3b82f6' }, { n: 'Orang Utan Ops', c: '#d9622b' },
+];
+const pct = (right, total) => Math.round(right / total * 100);
+function recordScore(store, player, game, pts) {
+  const s = store && store.players ? store : { players: {} };
+  const p = s.players[player.id] || (s.players[player.id] = { name: player.name, color: player.color, best: {} });
+  p.best[game] = Math.max(p.best[game] || 0, Math.max(0, Math.min(100, Math.round(pts))));
+  return s;
+}
+const totalOf = p => Object.values(p.best).reduce((a, b) => a + b, 0);
+const boardRows = (store, n = 10) => Object.values((store && store.players) || {})
+  .map(p => ({ name: p.name, color: p.color, total: totalOf(p) })).filter(r => r.total > 0)
+  .sort((a, b) => b.total - a.total || a.name.localeCompare(b.name)).slice(0, n);
+
+// Shared words in both languages (each page adds its own STR dictionary).
+const SHARED = {
+  en: { arcade: 'Arcade', backToArcade: 'Back to arcade', playAgain: 'Play again', next: 'Next', seeScore: 'See my score',
+        start: 'Start', f11: 'Press F11 for fullscreen.', finish: 'Finish', friendly: 'Friendly', grumpy: 'Grumpy',
+        plusPoints: '+{pts} points for {name}!', noPlayer: 'Pick a robot name on the start screen to save your points.' },
+  ms: { arcade: 'Arked', backToArcade: 'Kembali ke arked', playAgain: 'Main lagi', next: 'Seterusnya', seeScore: 'Lihat markah saya',
+        start: 'Mula', f11: 'Tekan F11 untuk skrin penuh.', finish: 'Selesai', friendly: 'Mesra', grumpy: 'Pemarah',
+        plusPoints: '+{pts} mata untuk {name}!', noPlayer: 'Pilih nama robot di skrin mula untuk simpan mata anda.' },
+};
 // --- end pure helpers ---
 
 // ---------- art (all SVG, no emoji) ----------
@@ -113,8 +142,45 @@ function fit() { $('stage').style.transform = `translate(-50%, -50%) scale(${Mat
 // Every pending timeout is tied to a "game generation"; bumping gen makes old timers do nothing.
 let gen = 0, idleT = null, armed = false;
 const later = (fn, ms) => { const g = gen; setTimeout(() => { if (g === gen) fn(); }, ms); };
+// ---------- saved on this laptop (browser storage; every read/write survives storage being blocked) ----------
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* storage blocked: play on without saving */ } },
+  del(k) { try { localStorage.removeItem(k); } catch (e) { /* ignore */ } },
+};
+
+// ---------- language: BM | EN ----------
+let LANG = LS.get('robo.lang', 'en') === 'ms' ? 'ms' : 'en';
+// t('key', {name}) looks in the page's STR first, then SHARED; L({en, ms}) picks the current language from bank items.
+const t = (key, vars = {}) => {
+  const page = typeof STR !== 'undefined' ? STR : {};
+  const s = (page[LANG] && page[LANG][key]) ?? SHARED[LANG][key] ?? (page.en && page.en[key]) ?? SHARED.en[key] ?? key;
+  return s.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? '');
+};
+const L = v => (v && typeof v === 'object' && 'en' in v ? v[LANG] ?? v.en : v);
+function applyI18n() {
+  document.documentElement.lang = LANG;
+  document.querySelectorAll('[data-t]').forEach(el => {
+    el[el.dataset.face !== undefined ? 'innerHTML' : 'textContent'] =
+      (el.dataset.face !== undefined ? faceIcon(+el.dataset.face) : '') + t(el.dataset.t);
+  });
+}
+function setLang(l) { LANG = l === 'ms' ? 'ms' : 'en'; LS.set('robo.lang', LANG); applyI18n(); if (typeof onLang === 'function') onLang(); }
+
+// ---------- player + points ----------
+const getPlayer = () => LS.get('robo.player', null);
+const setPlayer = p => LS.set('robo.player', p);
+const endSession = () => LS.del('robo.player');
+const getBoard = () => LS.get('robo.board', { players: {} });
+// Save a finished game's 0-100 points for the current player and write the "+N points" line on the end screen.
+function showPoints(game, pts) {
+  const el = $('endPoints'), p = getPlayer();
+  if (p) LS.set('robo.board', recordScore(getBoard(), p, game, pts));
+  if (el) el.textContent = p ? t('plusPoints', { pts: Math.round(pts), name: p.name }) : t('noPlayer');
+}
+
 const goArcade = () => { location.href = 'index.html#menu'; }; // Back to arcade: straight to the game menu
-const goHome = () => { location.href = 'index.html'; };        // idle / finished: back to the start screen
+const goHome = () => { endSession(); location.href = 'index.html'; }; // idle / finished: session over, back to the start screen
 function armIdle() { armed = true; clearTimeout(idleT); idleT = setTimeout(goHome, 30000); }
 function disarmIdle() { armed = false; clearTimeout(idleT); }
 
@@ -147,8 +213,9 @@ function mountShell() {
   addEventListener('pointerdown', () => { if (armed) armIdle(); }, true);
   addEventListener('resize', fit);
   addEventListener('contextmenu', e => e.preventDefault());
-  document.querySelectorAll('[data-face]').forEach(b => b.insertAdjacentHTML('afterbegin', faceIcon(+b.dataset.face)));
+  document.querySelectorAll('[data-face]:not([data-t])').forEach(b => b.insertAdjacentHTML('afterbegin', faceIcon(+b.dataset.face)));
   document.querySelectorAll('[data-tick]').forEach(s => { s.innerHTML = mark(true, 36); });
+  applyI18n();
   fit();
   if (typeof init === 'function') init();
 }
@@ -177,7 +244,7 @@ function quiz({ items, label, title, render, choices, correct, reveal, finish, o
     $('qReveal').innerHTML = reveal(it, ok);
     later(() => { // Next appears where the answer buttons were, after a beat, so a double tap can't skip it
       const last = i + 1 === items.length;
-      $('qChoices').innerHTML = `<button class="go" id="qNext">${last ? 'See my score' : 'Next'}</button>`;
+      $('qChoices').innerHTML = `<button class="go" id="qNext">${t(last ? 'seeScore' : 'next')}</button>`;
       $('qNext').onclick = () => { i++; last ? finish(right) : ask(); };
     }, 600);
   };
